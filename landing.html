@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModForge</title>
+<meta name="description" content="ModForge is the visual planning tool built for Minecraft modders. Map mechanics, plan lore, design systems — all in one canvas. Free, browser-based, no account needed.">
+<meta name="keywords" content="minecraft mod planning tool, mod development planner, minecraft modding, mod planning software, minecraft mod design, MCreator planning">
+<link rel="canonical" href="https://modforge.playcode.io/landing">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,600;0,700;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--bg4:#1e2535;
+  --border:#2a3347;--border2:#374160;
+  --amber:#f5a623;--amber2:#ffbe4d;--amber-dim:rgba(245,166,35,0.12);
+  --text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;
+  --green:#4ade80;--blue:#60a5fa;--red:#f87171;--purple:#c084fc;--teal:#2dd4bf;
+  --font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+nav{position:fixed;top:0;z-index:100;width:100%;background:rgba(10,12,16,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 48px;display:flex;align-items:center;height:56px;gap:32px;}
+.nav-logo{font-size:17px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;}
+.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-links{display:flex;align-items:center;gap:4px;flex:1;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:4px;transition:all 0.15s;}
+.nav-link:hover{color:var(--text);}
+.nav-cta{padding:8px 20px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;cursor:pointer;text-decoration:none;transition:all 0.15s;}
+.nav-cta:hover{background:var(--amber2);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 48px 80px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(42,51,71,0.6) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;}
+.hero-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(245,166,35,0.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border:1px solid rgba(245,166,35,0.4);border-radius:20px;background:var(--amber-dim);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:28px;animation:fadeUp 0.6s ease both;}
+.hero h1{font-size:clamp(42px,7vw,88px);font-weight:700;line-height:1.05;letter-spacing:-1px;max-width:800px;animation:fadeUp 0.6s 0.1s ease both;opacity:0;}
+.hero h1 em{font-style:normal;color:var(--amber);}
+.hero-sub{font-size:clamp(13px,2vw,17px);color:var(--text2);max-width:560px;line-height:1.7;margin-top:20px;font-family:var(--font-mono);font-weight:300;animation:fadeUp 0.6s 0.2s ease both;opacity:0;}
+.hero-actions{display:flex;align-items:center;gap:14px;margin-top:40px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.6s 0.3s ease both;opacity:0;}
+.btn-hero-primary{padding:14px 32px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-hero-primary:hover{background:var(--amber2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,166,35,0.3);}
+.btn-hero-ghost{padding:14px 32px;background:transparent;color:var(--text);font-family:var(--font-ui);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border2);border-radius:6px;cursor:pointer;text-decoration:none;transition:all 0.2s;}
+.btn-hero-ghost:hover{border-color:var(--amber);color:var(--amber);}
+.hero-scroll{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);animation:bob 2s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(6px);}}
+
+/* FEATURE STRIP */
+.feature-strip{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:18px 48px;display:flex;align-items:center;justify-content:center;gap:40px;flex-wrap:wrap;}
+.strip-item{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);}
+.strip-dot{width:6px;height:6px;border-radius:50%;}
+
+/* SECTIONS */
+section{padding:100px 48px;max-width:1200px;margin:0 auto;}
+.section-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--amber);margin-bottom:12px;}
+.section-title{font-size:clamp(28px,4vw,48px);font-weight:700;line-height:1.15;letter-spacing:-0.5px;margin-bottom:16px;}
+.section-sub{font-size:13px;color:var(--text2);font-family:var(--font-mono);line-height:1.7;max-width:520px;}
+
+/* FEATURES GRID */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:56px;}
+.feature-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:28px;transition:all 0.2s;position:relative;overflow:hidden;}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.feature-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4);}
+.feature-icon{font-size:28px;margin-bottom:16px;display:block;}
+.feature-name{font-size:14px;font-weight:700;letter-spacing:0.5px;margin-bottom:8px;color:var(--text);}
+.feature-desc{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.6;}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0;margin-top:56px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.how-step{padding:32px 28px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;}
+.how-step:last-child{border-right:none;}
+.step-num{font-size:48px;font-weight:700;color:var(--amber);opacity:0.15;line-height:1;margin-bottom:12px;font-family:var(--font-mono);}
+.step-title{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin-bottom:8px;}
+.step-desc{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.6;}
+
+/* NODE TYPE SHOWCASE */
+.nodes-showcase{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.node-chip{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);font-size:11px;font-weight:600;letter-spacing:0.5px;transition:all 0.15s;}
+.node-chip:hover{border-color:var(--border2);background:var(--bg3);}
+.chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* CTA SECTION */
+.cta-section{text-align:center;padding:100px 48px;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 50%,var(--bg) 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.cta-section h2{font-size:clamp(28px,4vw,52px);font-weight:700;margin-bottom:16px;letter-spacing:-0.5px;}
+.cta-section p{font-size:13px;color:var(--text2);font-family:var(--font-mono);margin-bottom:36px;line-height:1.7;}
+
+/* FOOTER */
+footer{padding:40px 48px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;}
+.footer-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;}
+.footer-logo span{color:var(--text3);font-weight:300;}
+.footer-logo p{font-size:11px;color:var(--text3);font-family:var(--font-mono);font-weight:300;margin-top:4px;letter-spacing:0;}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end;}
+.footer-links a{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);text-decoration:none;transition:color 0.15s;}
+.footer-links a:hover{color:var(--amber);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-badge">🛠 Built for Minecraft Modders</div>
+  <h1>Plan your mod.<br><em>Visually.</em></h1>
+  <p class="hero-sub">ModForge is a visual canvas for designing Minecraft mods. Map out mechanics, write lore, connect systems — before you write a single line of code.</p>
+  <div class="hero-actions">
+    <a class="btn-hero-primary" href="index.html">Start Planning Free →</a>
+    <a class="btn-hero-ghost" href="getting-started.html">See how it works</a>
+  </div>
+  <div class="hero-scroll">↓ scroll</div>
+</section>
+
+<!-- STRIP -->
+<div class="feature-strip">
+  <div class="strip-item"><div class="strip-dot" style="background:#4ade80"></div>Free to use</div>
+  <div class="strip-item"><div class="strip-dot" style="background:#60a5fa"></div>No account needed</div>
+  <div class="strip-item"><div class="strip-dot" style="background:#f5a623"></div>Browser-based</div>
+  <div class="strip-item"><div class="strip-dot" style="background:#c084fc"></div>Works with MCreator</div>
+  <div class="strip-item"><div class="strip-dot" style="background:#2dd4bf"></div>Saves locally</div>
+  <div class="strip-item"><div class="strip-dot" style="background:#f472b6"></div>Export to JSON/Markdown</div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-label">Features</div>
+  <h2 class="section-title">Everything a modder needs<br>to plan well</h2>
+  <p class="section-sub">ModForge gives you the tools to think through your mod completely, before the coding begins.</p>
+  <div class="features-grid">
+    <div class="feature-card" style="--accent:#f5a623">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#f5a623"></div>
+      <span class="feature-icon">🗺</span>
+      <div class="feature-name">Visual Node Canvas</div>
+      <div class="feature-desc">Drag-and-drop canvas where you map out nodes for every mechanic, item, entity, quest and more. Connect them with typed relationships.</div>
+    </div>
+    <div class="feature-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#60a5fa"></div>
+      <span class="feature-icon">📋</span>
+      <div class="feature-name">Multiple Boards per Project</div>
+      <div class="feature-desc">Organise your project across boards — one for items, one for quests, one for lore. Switch between them instantly.</div>
+    </div>
+    <div class="feature-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#c084fc"></div>
+      <span class="feature-icon">⌨</span>
+      <div class="feature-name">Built-in Code Editor</div>
+      <div class="feature-desc">Per-node pseudo code with syntax highlighting. Sketch logic before writing Java or MCreator procedures.</div>
+    </div>
+    <div class="feature-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#4ade80"></div>
+      <span class="feature-icon">📜</span>
+      <div class="feature-name">Lore & Worldbuilding</div>
+      <div class="feature-desc">Dedicated lore editor per board, separate from your mechanical notes. Keep story and systems in the same file.</div>
+    </div>
+    <div class="feature-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#fb923c"></div>
+      <span class="feature-icon">🔗</span>
+      <div class="feature-name">Typed Connections</div>
+      <div class="feature-desc">Edges between nodes carry meaning — triggers, requires, drops, unlocks, blocks, spawns. Animated flow direction shows relationships at a glance.</div>
+    </div>
+    <div class="feature-card">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:#2dd4bf"></div>
+      <span class="feature-icon">📦</span>
+      <div class="feature-name">Export Everywhere</div>
+      <div class="feature-desc">Export your project as a JSON file to back it up or share it, or as Markdown for documentation and GitHub wikis.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section style="background:var(--bg2);max-width:100%;padding:100px 48px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+<div style="max-width:1200px;margin:0 auto;">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">From idea to structured plan<br>in minutes</h2>
+  <div class="how-grid">
+    <div class="how-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Create a Project</div>
+      <div class="step-desc">Give your mod a name, pick a colour, and open the planning canvas. Your work saves automatically in the browser.</div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Add Nodes</div>
+      <div class="step-desc">Drop in nodes for every mechanic, item, entity, quest, ritual or custom system your mod needs. Describe it in plain language.</div>
+    </div>
+    <div class="how-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Connect Systems</div>
+      <div class="step-desc">Drag connections between nodes to show how systems relate — what triggers what, what requires what, what unlocks what.</div>
+    </div>
+    <div class="how-step" style="border-right:none">
+      <div class="step-num">04</div>
+      <div class="step-title">Start Building</div>
+      <div class="step-desc">With a clear visual map, open your IDE or MCreator and build with confidence. Refer back to your plan as you code.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- NODE TYPES -->
+<section>
+  <div class="section-label">Node Types</div>
+  <h2 class="section-title">12 node types built for<br>Minecraft mod planning</h2>
+  <p class="section-sub">Every type of thing you build in a mod has a dedicated node type, with its own colour and label.</p>
+  <div class="nodes-showcase">
+    <div class="node-chip"><div class="chip-dot" style="background:#60a5fa"></div>Note</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#f59e0b"></div>Mechanic</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#c084fc"></div>Lore</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#4ade80"></div>Item</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#fb923c"></div>Quest</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#2dd4bf"></div>Entity</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#e879f9"></div>Dimension</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#f43f5e"></div>Ritual</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#16a085"></div>Class</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#94a3b8"></div>Code</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#facc15"></div>TODO</div>
+    <div class="node-chip"><div class="chip-dot" style="background:#60a5fa"></div>Board Link</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="section-label" style="display:inline-block;margin-bottom:16px">Ready?</div>
+  <h2>Stop planning in notes apps.<br>Start planning <em style="font-style:normal;color:var(--amber)">visually.</em></h2>
+  <p>ModForge is free, runs in your browser, and requires no sign-up.<br>Your projects save locally — no cloud, no account, no fuss.</p>
+  <a class="btn-hero-primary" href="index.html">Open ModForge Free →</a>
+</div>
+
+<footer>
+  <div class="footer-logo">Mod<span>Forge</span><p>The visual planning studio for Minecraft modders.</p></div>
+  <div class="footer-links">
+    <a href="index.html">Projects</a>
+    <a href="getting-started.html">Get Started</a>
+    <a href="wiki.html">Wiki</a>
+    <a href="guide-plan.html">How to Plan a Mod</a>
+    <a href="guide-ideas.html">Mod Ideas</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="about.html">About</a>
+  </div>
+</footer>
+
+</body>
+</html>

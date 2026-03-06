@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModForge</title>
+<meta name="description" content="ModForge is the visual planning tool built for Minecraft modders. Organize mechanics, plan lore, map out systems — all in one place.">
+<meta name="keywords" content="minecraft mod planning, mod development tool, minecraft modding, mod planner, minecraft mod ideas">
+<link rel="canonical" href="https://modforge.playcode.io/">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--bg4:#1e2535;
+  --border:#2a3347;--border2:#374160;
+  --amber:#f5a623;--amber2:#ffbe4d;--amber-dim:rgba(245,166,35,0.12);
+  --text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;
+  --green:#4ade80;--blue:#60a5fa;--red:#f87171;--purple:#c084fc;--teal:#2dd4bf;
+  --font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;
+  --radius:6px;--shadow:0 8px 32px rgba(0,0,0,0.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font-ui);}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--amber);}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:32px;}
+.nav-logo{font-size:16px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-links{display:flex;align-items:center;gap:4px;flex:1;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:var(--radius);transition:all 0.15s;border:1px solid transparent;}
+.nav-link:hover{color:var(--text);background:var(--bg3);border-color:var(--border);}
+.nav-link.active{color:var(--amber);}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:var(--radius);cursor:pointer;text-decoration:none;transition:all 0.15s;white-space:nowrap;}
+.nav-cta:hover{background:var(--amber2);}
+
+/* MAIN */
+main{max-width:1200px;margin:0 auto;padding:40px 32px;}
+
+/* HEADER ROW */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;gap:16px;flex-wrap:wrap;}
+.page-title-block h1{font-size:26px;font-weight:700;letter-spacing:2px;color:var(--text);}
+.page-title-block p{font-size:12px;color:var(--text3);font-family:var(--font-mono);margin-top:4px;}
+.header-actions{display:flex;align-items:center;gap:10px;}
+#search-projects{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:8px 12px;border-radius:var(--radius);outline:none;width:240px;transition:border-color 0.15s;}
+#search-projects:focus{border-color:var(--amber);}
+#search-projects::placeholder{color:var(--text3);}
+.btn-new{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:var(--radius);cursor:pointer;transition:all 0.15s;}
+.btn-new:hover{background:var(--amber2);transform:translateY(-1px);}
+
+/* PROJECTS GRID */
+#projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+
+/* PROJECT CARD */
+.project-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative;display:flex;flex-direction:column;}
+.project-card:hover{border-color:var(--border2);box-shadow:0 8px 32px rgba(0,0,0,0.5);transform:translateY(-3px);}
+.project-card-accent{height:4px;width:100%;flex-shrink:0;}
+.project-card-body{padding:20px;flex:1;display:flex;flex-direction:column;gap:12px;}
+.project-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.project-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.project-menu-btn{width:28px;height:28px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.12s;flex-shrink:0;margin-top:4px;}
+.project-menu-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2);}
+.project-name{font-size:14px;font-weight:700;color:var(--text);letter-spacing:0.5px;line-height:1.3;margin-bottom:2px;}
+.project-desc{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.project-stats{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:12px;border-top:1px solid var(--border);}
+.project-stat{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.project-stat span{color:var(--text2);font-weight:600;}
+.project-modified{font-size:10px;font-family:var(--font-mono);color:var(--text3);margin-left:auto;}
+
+/* NEW PROJECT CARD */
+.project-card.new-card{border-style:dashed;background:transparent;align-items:center;justify-content:center;min-height:200px;flex-direction:column;gap:12px;}
+.project-card.new-card:hover{border-color:var(--amber);background:var(--amber-dim);}
+.new-card-icon{width:56px;height:56px;border-radius:14px;border:2px dashed var(--border2);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--text3);transition:all 0.2s;}
+.project-card.new-card:hover .new-card-icon{border-color:var(--amber);color:var(--amber);}
+.new-card-label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);transition:color 0.2s;}
+.project-card.new-card:hover .new-card-label{color:var(--amber);}
+
+/* EMPTY STATE */
+#empty-state{display:none;text-align:center;padding:80px 20px;flex-direction:column;align-items:center;gap:16px;}
+#empty-state.show{display:flex;}
+.empty-icon{font-size:64px;opacity:0.15;}
+.empty-title{font-size:18px;font-weight:700;letter-spacing:2px;color:var(--text2);}
+.empty-sub{font-size:12px;color:var(--text3);font-family:var(--font-mono);max-width:380px;line-height:1.6;}
+
+/* CONTEXT/DROPDOWN MENU */
+.dropdown-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:4px;z-index:500;box-shadow:var(--shadow);min-width:160px;display:none;}
+.dropdown-menu.show{display:block;}
+.dropdown-item{padding:7px 12px;font-size:11px;font-family:var(--font-ui);color:var(--text);cursor:pointer;border-radius:4px;display:flex;align-items:center;gap:8px;transition:all 0.1s;border:none;background:none;width:100%;text-align:left;}
+.dropdown-item:hover{background:var(--bg4);color:var(--amber);}
+.dropdown-item.danger:hover{color:var(--red);background:rgba(248,113,113,0.1);}
+.dropdown-sep{height:1px;background:var(--border);margin:3px 0;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:600;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:28px;width:480px;max-width:90vw;box-shadow:var(--shadow);transform:scale(0.95);transition:transform 0.2s;}
+.modal-overlay.show .modal{transform:scale(1);}
+.modal-title{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:20px;}
+.modal-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;display:block;}
+.modal-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:9px 12px;border-radius:var(--radius);outline:none;margin-bottom:16px;transition:border-color 0.15s;}
+.modal-input:focus{border-color:var(--amber);}
+.modal-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:9px 12px;border-radius:var(--radius);outline:none;resize:vertical;min-height:72px;margin-bottom:16px;transition:border-color 0.15s;line-height:1.5;}
+.modal-textarea:focus{border-color:var(--amber);}
+.color-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.color-opt{width:28px;height:28px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all 0.12s;}
+.color-opt:hover{transform:scale(1.15);}
+.color-opt.selected{border-color:white;box-shadow:0 0 0 1px white;}
+.icon-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.icon-opt{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all 0.12s;}
+.icon-opt:hover{border-color:var(--amber);background:var(--amber-dim);}
+.icon-opt.selected{border-color:var(--amber);background:var(--amber-dim);}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all 0.15s;}
+.btn:hover{border-color:var(--amber);color:var(--amber);}
+.btn.primary{background:var(--amber);color:#000;border-color:var(--amber);}
+.btn.primary:hover{background:var(--amber2);border-color:var(--amber2);}
+
+/* SORT BAR */
+.sort-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.sort-opt{padding:4px 10px;border-radius:3px;cursor:pointer;transition:all 0.12s;border:1px solid transparent;}
+.sort-opt:hover{color:var(--text);}
+.sort-opt.active{color:var(--amber);border-color:rgba(245,166,35,0.3);background:var(--amber-dim);}
+.project-count{margin-left:auto;color:var(--text3);}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--amber);color:var(--amber);font-family:var(--font-mono);font-size:11px;padding:8px 18px;border-radius:4px;z-index:1000;opacity:0;transition:opacity 0.2s;pointer-events:none;}
+#toast.show{opacity:1;}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.project-card{animation:cardIn 0.2s ease both;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="landing.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="changelog.html">Changelog</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <div class="page-title-block">
+      <h1>Your Projects</h1>
+      <p>Select a project to open the planning canvas</p>
+    </div>
+    <div class="header-actions">
+      <input type="text" id="search-projects" placeholder="Search projects..." oninput="filterProjects(this.value)">
+    </div>
+  </div>
+
+  <div class="sort-bar">
+    <span>Sort by:</span>
+    <span class="sort-opt active" data-sort="modified" onclick="setSort('modified')">Last Modified</span>
+    <span class="sort-opt" data-sort="name" onclick="setSort('name')">Name</span>
+    <span class="sort-opt" data-sort="created" onclick="setSort('created')">Created</span>
+    <span class="project-count" id="project-count"></span>
+  </div>
+
+  <div id="projects-grid"></div>
+  <div id="empty-state">
+    <div class="empty-icon">⚙</div>
+    <div class="empty-title">No Projects Yet</div>
+    <div class="empty-sub">Create your first ModForge project to start planning your Minecraft mod — map out mechanics, write lore, design systems.</div>
+    <button class="btn-new" style="margin-top:8px" onclick="openNewProjectModal()">+ Create First Project</button>
+  </div>
+</main>
+
+
+
+<!-- Dropdown menu (shared) -->
+<div class="dropdown-menu" id="card-menu">
+  <button class="dropdown-item" onclick="menuAction('open')">↗ Open Project</button>
+  <div class="dropdown-sep"></div>
+  <button class="dropdown-item" onclick="menuAction('rename')">✎ Rename</button>
+  <button class="dropdown-item" onclick="menuAction('edit')">✦ Edit Details</button>
+  <button class="dropdown-item" onclick="menuAction('color')">◉ Change Color</button>
+  <div class="dropdown-sep"></div>
+  <button class="dropdown-item" onclick="menuAction('export')">↓ Export JSON</button>
+  <button class="dropdown-item" onclick="menuAction('duplicate')">⧉ Duplicate</button>
+  <div class="dropdown-sep"></div>
+  <button class="dropdown-item danger" onclick="menuAction('delete')">⌫ Delete Project</button>
+</div>
+
+<!-- New / Edit Project Modal -->
+<div class="modal-overlay" id="project-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modal-title-text">New Project</div>
+    <label class="modal-label">Project Name</label>
+    <input class="modal-input" id="modal-name" placeholder="e.g. Arcane Expansion Mod" maxlength="60">
+    <label class="modal-label">Description (optional)</label>
+    <textarea class="modal-textarea" id="modal-desc" placeholder="What is this mod about? What's the core concept?"></textarea>
+    <label class="modal-label">Accent Color</label>
+    <div class="color-row" id="modal-colors"></div>
+    <label class="modal-label">Icon</label>
+    <div class="icon-row" id="modal-icons"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" id="modal-submit" onclick="submitProjectModal()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const STORAGE_KEY = 'modforge_projects';
+const PROJECT_COLORS = ['#f5a623','#60a5fa','#4ade80','#c084fc','#fb923c','#2dd4bf','#f43f5e','#e879f9','#facc15','#f472b6','#34d399','#94a3b8'];
+const PROJECT_ICONS = ['⚗','⚙','🔮','⚔','🧪','🌍','🏰','🐉','✦','📜','🔧','🎯','⚡','🌿','🔥','💎','🧱','🌑','🎲','🗺'];
+
+let projects = {};       // {id: {id,name,desc,color,icon,created,modified,boardCount,nodeCount}}
+let sortMode = 'modified';
+let filterQuery = '';
+let menuTargetId = null;
+let modalMode = 'create'; // 'create' | 'edit'
+let modalEditId = null;
+let selectedColor = PROJECT_COLORS[0];
+let selectedIcon = PROJECT_ICONS[0];
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init(){
+  loadProjects();
+  migrateLegacyData();
+  buildModalUI();
+  renderProjects();
+  document.addEventListener('click', (e)=>{
+    if(!e.target.closest('#card-menu')&&!e.target.closest('.project-menu-btn')) hideMenu();
+  });
+}
+
+function loadProjects(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    projects = raw ? JSON.parse(raw) : {};
+  }catch(e){ projects={}; }
+}
+
+function saveProjects(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+// Migrate any existing modforge_v3 data into a project
+function migrateLegacyData(){
+  try{
+    const legacy = localStorage.getItem('modforge_v3');
+    if(!legacy) return;
+    if(localStorage.getItem('modforge_migrated')) return;
+    const data = JSON.parse(legacy);
+    if(!data.boards || Object.keys(data.boards).length === 0) return;
+    const id = 'proj_' + Date.now() + '_legacy';
+    const boardCount = Object.keys(data.boards).length;
+    const nodeCount = Object.values(data.boards).reduce((a,b)=>a+Object.keys(b.nodes||{}).length,0);
+    projects[id] = {
+      id, name:'My Mod (Migrated)', desc:'Imported from previous session',
+      color:'#f5a623', icon:'⚗', created:new Date().toISOString(),
+      modified:new Date().toISOString(), boardCount, nodeCount
+    };
+    localStorage.setItem('modforge_proj_'+id, legacy);
+    localStorage.setItem('modforge_migrated','1');
+    saveProjects();
+    showToast('Previous project migrated automatically');
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════
+function renderProjects(){
+  const grid = document.getElementById('projects-grid');
+  const empty = document.getElementById('empty-state');
+  let list = Object.values(projects);
+
+  if(filterQuery){
+    const q = filterQuery.toLowerCase();
+    list = list.filter(p=>p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q));
+  }
+
+  if(sortMode === 'name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sortMode === 'created') list.sort((a,b)=>new Date(b.created)-new Date(a.created));
+  else list.sort((a,b)=>new Date(b.modified)-new Date(a.modified));
+
+  document.getElementById('project-count').textContent = list.length + ' project' + (list.length!==1?'s':'');
+
+  if(!list.length){
+    grid.innerHTML=''; empty.classList.add('show'); return;
+  }
+  empty.classList.remove('show');
+
+  grid.innerHTML = list.map((p,i)=>projectCardHTML(p,i)).join('') + newCardHTML();
+}
+
+function projectCardHTML(p, i){
+  const modified = formatDate(p.modified);
+  const delay = Math.min(i*0.04, 0.3);
+  return `<div class="project-card" style="animation-delay:${delay}s" onclick="openProject('${p.id}',event)">
+    <div class="project-card-accent" style="background:${p.color}"></div>
+    <div class="project-card-body">
+      <div class="project-card-top">
+        <div class="project-icon" style="background:${p.color}22">${p.icon||'⚗'}</div>
+        <button class="project-menu-btn" title="Options" onclick="showMenu(event,'${p.id}')">⋯</button>
+      </div>
+      <div>
+        <div class="project-name">${escH(p.name)}</div>
+        ${p.desc?`<div class="project-desc">${escH(p.desc)}</div>`:''}
+      </div>
+      <div class="project-stats">
+        <div class="project-stat">📋 <span>${p.boardCount||0}</span> boards</div>
+        <div class="project-stat">◈ <span>${p.nodeCount||0}</span> nodes</div>
+        <div class="project-modified">${modified}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function newCardHTML(){
+  return `<div class="project-card new-card" onclick="openNewProjectModal()">
+    <div class="new-card-icon">+</div>
+    <div class="new-card-label">New Project</div>
+  </div>`;
+}
+
+function formatDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const now = new Date();
+  const diff = now - d;
+  if(diff < 60000) return 'just now';
+  if(diff < 3600000) return Math.floor(diff/60000)+'m ago';
+  if(diff < 86400000) return Math.floor(diff/3600000)+'h ago';
+  if(diff < 604800000) return Math.floor(diff/86400000)+'d ago';
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+
+// ═══════════════════════════════════════
+// OPEN / NAVIGATE
+// ═══════════════════════════════════════
+function openProject(id, e){
+  if(e && e.target.closest('.project-menu-btn')) return;
+  window.location.href = 'app.html?project=' + id;
+}
+
+// ═══════════════════════════════════════
+// CONTEXT MENU
+// ═══════════════════════════════════════
+function showMenu(e, id){
+  e.stopPropagation();
+  menuTargetId = id;
+  const menu = document.getElementById('card-menu');
+  menu.classList.add('show');
+  const x = Math.min(e.clientX, window.innerWidth - 180);
+  const y = Math.min(e.clientY + 4, window.innerHeight - 280);
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+}
+function hideMenu(){ document.getElementById('card-menu').classList.remove('show'); }
+
+function menuAction(action){
+  hideMenu();
+  if(!menuTargetId) return;
+  const p = projects[menuTargetId];
+  if(!p) return;
+  switch(action){
+    case 'open': window.location.href='app.html?project='+menuTargetId; break;
+    case 'rename':
+      const newName = prompt('Rename project:', p.name);
+      if(newName && newName.trim()){ p.name=newName.trim(); p.modified=new Date().toISOString(); saveProjects(); renderProjects(); } break;
+    case 'edit': openEditModal(menuTargetId); break;
+    case 'color': openEditModal(menuTargetId, true); break;
+    case 'export': exportProject(menuTargetId); break;
+    case 'duplicate': duplicateProject(menuTargetId); break;
+    case 'delete': deleteProject(menuTargetId); break;
+  }
+}
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function buildModalUI(){
+  document.getElementById('modal-colors').innerHTML =
+    PROJECT_COLORS.map(c=>`<div class="color-opt${c===selectedColor?' selected':''}" style="background:${c}" data-color="${c}" onclick="selectModalColor('${c}')"></div>`).join('');
+  document.getElementById('modal-icons').innerHTML =
+    PROJECT_ICONS.map(ic=>`<div class="icon-opt${ic===selectedIcon?' selected':''}" data-icon="${ic}" onclick="selectModalIcon('${ic}')">${ic}</div>`).join('');
+}
+
+function selectModalColor(c){
+  selectedColor = c;
+  document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('selected',el.dataset.color===c));
+}
+function selectModalIcon(ic){
+  selectedIcon = ic;
+  document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('selected',el.dataset.icon===ic));
+}
+
+function openNewProjectModal(){
+  modalMode='create'; modalEditId=null;
+  document.getElementById('modal-title-text').textContent='New Project';
+  document.getElementById('modal-submit').textContent='Create Project';
+  document.getElementById('modal-name').value='';
+  document.getElementById('modal-desc').value='';
+  selectedColor=PROJECT_COLORS[0]; selectedIcon=PROJECT_ICONS[0];
+  buildModalUI();
+  document.getElementById('project-modal').classList.add('show');
+  setTimeout(()=>document.getElementById('modal-name').focus(),100);
+}
+function openEditModal(id, focusColor=false){
+  const p=projects[id]; if(!p) return;
+  modalMode='edit'; modalEditId=id;
+  document.getElementById('modal-title-text').textContent='Edit Project';
+  document.getElementById('modal-submit').textContent='Save Changes';
+  document.getElementById('modal-name').value=p.name;
+  document.getElementById('modal-desc').value=p.desc||'';
+  selectedColor=p.color; selectedIcon=p.icon||PROJECT_ICONS[0];
+  buildModalUI();
+  document.getElementById('project-modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('project-modal').classList.remove('show'); }
+
+function submitProjectModal(){
+  const name = document.getElementById('modal-name').value.trim();
+  if(!name){ document.getElementById('modal-name').focus(); return; }
+  const desc = document.getElementById('modal-desc').value.trim();
+
+  if(modalMode==='create'){
+    const id = 'proj_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    projects[id]={ id, name, desc, color:selectedColor, icon:selectedIcon,
+      created:new Date().toISOString(), modified:new Date().toISOString(), boardCount:0, nodeCount:0 };
+    saveProjects(); closeModal(); renderProjects();
+    showToast('Project created');
+    setTimeout(()=>{ window.location.href='app.html?project='+id; }, 400);
+  } else {
+    const p=projects[modalEditId];
+    p.name=name; p.desc=desc; p.color=selectedColor; p.icon=selectedIcon;
+    p.modified=new Date().toISOString();
+    saveProjects(); closeModal(); renderProjects();
+    showToast('Project updated');
+  }
+}
+
+// ═══════════════════════════════════════
+// FILTER / SORT
+// ═══════════════════════════════════════
+function filterProjects(q){ filterQuery=q; renderProjects(); }
+function setSort(mode){
+  sortMode=mode;
+  document.querySelectorAll('.sort-opt').forEach(el=>el.classList.toggle('active',el.dataset.sort===mode));
+  renderProjects();
+}
+
+// ═══════════════════════════════════════
+// PROJECT OPERATIONS
+// ═══════════════════════════════════════
+function deleteProject(id){
+  const p=projects[id]; if(!p) return;
+  if(!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+  delete projects[id];
+  localStorage.removeItem('modforge_proj_'+id);
+  saveProjects(); renderProjects();
+  showToast('Project deleted');
+}
+
+function duplicateProject(id){
+  const p=projects[id]; if(!p) return;
+  const newId='proj_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  projects[newId]={...p, id:newId, name:p.name+' (Copy)', created:new Date().toISOString(), modified:new Date().toISOString()};
+  // Copy project data
+  const data=localStorage.getItem('modforge_proj_'+id);
+  if(data) localStorage.setItem('modforge_proj_'+newId, data);
+  saveProjects(); renderProjects();
+  showToast('Project duplicated');
+}
+
+function exportProject(id){
+  const data=localStorage.getItem('modforge_proj_'+id);
+  if(!data){ showToast('No data to export'); return; }
+  const p=projects[id];
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url;
+  a.download=(p.name||'project').replace(/\s+/g,'_')+'.json';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._to); t._to=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// Enter key in modal
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+  if(e.key==='Enter'&&document.getElementById('project-modal').classList.contains('show')&&e.target===document.getElementById('modal-name')) submitProjectModal();
+});
+
+init();
+</script>
+</body>
+</html>

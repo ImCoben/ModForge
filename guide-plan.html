@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Plan a Minecraft Mod</title>
+<meta name="description" content="A complete framework for planning a Minecraft mod from scratch. Covers concept design, system architecture, progression planning, and how to avoid scope creep.">
+<meta name="keywords" content="how to plan a minecraft mod, minecraft mod design, mod planning guide, minecraft modding tutorial, mod architecture, MCreator planning">
+<link rel="canonical" href="https://modforge.playcode.io/guide-plan">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--bg4:#1e2535;--border:#2a3347;--border2:#374160;--amber:#f5a623;--amber-dim:rgba(245,166,35,0.1);--text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;--green:#4ade80;--blue:#60a5fa;--purple:#c084fc;--red:#f87171;--font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:24px;}
+.nav-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;}
+.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:4px;transition:color 0.15s;}
+.nav-link:hover{color:var(--text);}.nav-link.active{color:var(--amber);}
+.nav-links{display:flex;gap:4px;flex:1;}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;}
+
+.hero-strip{background:var(--bg2);border-bottom:1px solid var(--border);padding:48px 48px 40px;text-align:center;}
+.page-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 14px;border:1px solid rgba(96,165,250,0.4);border-radius:20px;background:rgba(96,165,250,0.08);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:16px;}
+.hero-strip h1{font-size:clamp(24px,4vw,42px);font-weight:700;letter-spacing:-0.5px;margin-bottom:12px;}
+.hero-strip p{font-size:13px;color:var(--text2);font-family:var(--font-mono);max-width:560px;margin:0 auto;line-height:1.7;}
+
+.content-wrap{max-width:800px;margin:0 auto;padding:56px 32px;flex:1;}
+.content-wrap h2{font-size:22px;font-weight:700;letter-spacing:0.5px;color:var(--text);margin:52px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.content-wrap h2:first-child{margin-top:0;}
+.content-wrap h3{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--amber);margin:28px 0 10px;}
+.content-wrap p{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:14px;}
+.content-wrap ul,.content-wrap ol{padding-left:20px;margin-bottom:14px;}
+.content-wrap li{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:3px;}
+.content-wrap li::marker{color:var(--amber);}
+strong{color:var(--text);}
+em{color:var(--amber);font-style:normal;}
+
+.callout{border-radius:8px;padding:16px 18px;margin:20px 0;display:flex;gap:12px;}
+.callout.tip{background:var(--amber-dim);border:1px solid rgba(245,166,35,0.3);}
+.callout.warn{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);}
+.callout.note{background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.3);}
+.callout-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.callout-text{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.7;}
+
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:16px 0;}
+.phase-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;}
+.phase-num{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+.phase-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.phase-desc{font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.5;}
+
+.cta-inline{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:20px 22px;margin:28px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.cta-inline p{margin:0;font-size:12px;color:var(--text2);font-family:var(--font-mono);}
+.cta-btn{padding:8px 18px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;white-space:nowrap;}
+
+footer{border-top:1px solid var(--border);padding:24px 32px;display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.footer-links{display:flex;gap:16px;}.footer-links a{color:var(--text3);text-decoration:none;}.footer-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link active" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="changelog.html">Changelog</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App</a>
+</nav>
+
+<div class="hero-strip">
+  <div class="page-badge">📋 Design Guide</div>
+  <h1>How to Plan a Minecraft Mod</h1>
+  <p>Most mods fail not because of bad code — but because of a bad plan. This guide gives you a repeatable framework for designing mods that actually get finished.</p>
+</div>
+
+<div class="content-wrap">
+
+<h2>Why planning matters</h2>
+<p>Minecraft modding is deceptively complex. A mod that feels simple — "I just want to add a magic system" — can balloon into dozens of interconnected features: spells, mana, crafting recipes, custom entities, dimensions, progression trees, lore books. Without a plan, you'll hit a wall three weeks in and abandon the project.</p>
+<p>The modders who finish their mods tend to share one habit: they design before they code. Not perfectly, not exhaustively — but they spend time thinking through the shape of what they're building before touching the IDE.</p>
+
+<div class="callout tip">
+  <div class="callout-icon">💡</div>
+  <div class="callout-text">Planning a mod doesn't mean having every answer before you start. It means having enough clarity on the core vision that you can make good decisions when you're deep in the code.</div>
+</div>
+
+<h2>The four phases of mod planning</h2>
+<div class="phase-grid">
+  <div class="phase-card"><div class="phase-num">Phase 1</div><div class="phase-title">Core Vision</div><div class="phase-desc">Define the soul of the mod in one sentence. What makes it interesting?</div></div>
+  <div class="phase-card"><div class="phase-num">Phase 2</div><div class="phase-title">System Map</div><div class="phase-desc">List every mechanic, item, entity and system. Map the connections between them.</div></div>
+  <div class="phase-card"><div class="phase-num">Phase 3</div><div class="phase-title">Scope Cut</div><div class="phase-desc">Ruthlessly cut to a releasable v1. Everything else is v2.</div></div>
+  <div class="phase-card"><div class="phase-num">Phase 4</div><div class="phase-title">Build Order</div><div class="phase-desc">Sequence your work so you always have something playable.</div></div>
+</div>
+
+<h2>Phase 1 — Define the core vision</h2>
+<p>Before you touch ModForge, write down one sentence that describes what your mod is <em>fundamentally</em> about. Not a list of features — the soul of it.</p>
+<p><strong>Bad:</strong> "A magic mod with lots of spells and dimensions and a cool boss."<br>
+<strong>Good:</strong> "A mod where magic requires understanding the natural world — you observe plants, animals and weather to discover spells, rather than following a recipe."</p>
+<p>The second version has a clear design philosophy. Every feature decision becomes easier to make because you can ask: "Does this serve the core idea?"</p>
+
+<h3>Questions to help you find your core vision</h3>
+<ul>
+  <li>What is the <em>one thing</em> my mod does that nothing else does?</li>
+  <li>What feeling do I want the player to have when playing it?</li>
+  <li>What existing mod is closest to what I want — and how is mine different?</li>
+  <li>If I could only add three features, what would they be?</li>
+</ul>
+
+<h2>Phase 2 — Build your system map</h2>
+<p>This is where ModForge comes in. Open a new project and start adding nodes — one for every mechanic, item type, entity, quest, dimension, or system you're imagining. Don't filter yourself yet. Get everything out of your head and onto the canvas.</p>
+
+<h3>What to add as nodes</h3>
+<ul>
+  <li><strong>Every custom item or item type</strong> — not individual items, but categories (e.g. "Runestones", not 12 individual runes)</li>
+  <li><strong>Every game mechanic</strong> — how does the player interact with your mod? Each interaction is a mechanic node</li>
+  <li><strong>Every custom entity</strong> — mobs, bosses, NPCs</li>
+  <li><strong>Every dimension or biome</strong> — if it needs special code, it needs a node</li>
+  <li><strong>Every progression step</strong> — how does the player advance through your content?</li>
+  <li><strong>Every crafting or ritual system</strong> — anything with special recipes or workflows</li>
+</ul>
+
+<h3>Connect the systems</h3>
+<p>Once your nodes are on the canvas, connect them. Ask: "What does this require? What does it enable? What does it drop?"</p>
+<p>A pattern will emerge — some nodes will be heavily connected (core systems) and some will be isolated (peripheral features). This tells you a lot about what's truly essential to your mod.</p>
+
+<div class="callout note">
+  <div class="callout-icon">📌</div>
+  <div class="callout-text">Use <strong>Requires</strong> connections to map dependencies. If mechanic A requires mechanic B, you must build B first. This naturally produces your build order.</div>
+</div>
+
+<div class="cta-inline">
+  <p>Ready to map your systems? Open ModForge and start a new project.</p>
+  <a class="cta-btn" href="index.html">Open ModForge →</a>
+</div>
+
+<h2>Phase 3 — Scope cut</h2>
+<p>This is the most important and most skipped phase. Look at your system map and ask honestly: <em>what is the minimum set of features that makes this mod worth releasing?</em></p>
+<p>Mark those nodes as your v1. Everything else gets a <strong>TODO</strong> node tagged as v2 or v3. Don't delete them — you want to know your vision. But they are not your goal right now.</p>
+
+<h3>Rules for cutting scope</h3>
+<ul>
+  <li><strong>If it doesn't serve the core vision, it's v2.</strong> New biome? Cool — but does it serve the fundamental idea of your mod?</li>
+  <li><strong>If it requires a system you haven't built yet, it's v2.</strong> A boss fight that uses your magic system can only come after the magic system works.</li>
+  <li><strong>If it's a "wouldn't it be cool" idea, it's v2.</strong> Playability comes first.</li>
+  <li><strong>Halve your v1 scope. Then halve it again.</strong> Most modders still overscope after their first cut.</li>
+</ul>
+
+<div class="callout warn">
+  <div class="callout-icon">⚠</div>
+  <div class="callout-text">Scope creep is the #1 killer of mods. Adding "just one more feature" before release is how projects die. Finish v1 first — even if it feels small.</div>
+</div>
+
+<h2>Phase 4 — Build order</h2>
+<p>With your v1 scope defined, sequence your work. The rule: <em>always work towards having something playable</em>. Never spend weeks building something the player can't interact with yet.</p>
+
+<h3>A good build sequence</h3>
+<ol>
+  <li><strong>Core resource</strong> — the fundamental item or material your mod is built around</li>
+  <li><strong>Core mechanic</strong> — the main way the player interacts with that resource</li>
+  <li><strong>Basic progression</strong> — enough that a player can go from nothing to "understanding the mod"</li>
+  <li><strong>Content layers</strong> — items, entities, quests that build on the core</li>
+  <li><strong>Polish</strong> — sounds, particles, textures, balance</li>
+</ol>
+<p>In ModForge, use the <strong>Status</strong> field on nodes to track where you are: <em>WIP</em> for what you're building now, <em>Done</em> for finished, <em>Blocked</em> for things waiting on a dependency.</p>
+
+<h2>Common mistakes to avoid</h2>
+<ul>
+  <li><strong>Over-planning</strong> — a plan is not a product. Don't spend weeks perfecting the plan before writing code. Get to code within a day or two.</li>
+  <li><strong>Under-planning</strong> — starting with "I'll figure it out as I go" leads to spaghetti systems that are hard to extend.</li>
+  <li><strong>Designing in isolation</strong> — share your plan early. Other modders will spot problems you missed.</li>
+  <li><strong>Not updating the plan</strong> — your plan will drift from reality. That's fine. Update it as you go, especially when something doesn't work as designed.</li>
+  <li><strong>Ignoring performance</strong> — some systems are expensive to run. Plan for this: heavy mechanics need caching, events need throttling.</li>
+</ul>
+
+<div class="callout tip">
+  <div class="callout-icon">🎯</div>
+  <div class="callout-text">The best mod plans are living documents. They change as you build. The goal isn't a perfect plan — it's a plan that keeps you moving in the right direction.</div>
+</div>
+
+<h2>Use ModForge throughout development</h2>
+<p>The planning canvas isn't just for the start of a project — use it throughout development:</p>
+<ul>
+  <li>Update node statuses as features complete</li>
+  <li>Add new nodes when scope expands (and consciously tag them v2)</li>
+  <li>Use the Version Log to record design decisions and why you made them</li>
+  <li>Write pseudocode in the node editor before implementing complex mechanics</li>
+  <li>Share the exported Markdown with your community or collaborators</li>
+</ul>
+
+</div>
+
+<footer>
+  <span>ModForge Guides</span>
+  <div class="footer-links">
+    <a href="guide-ideas.html">Mod Ideas Guide</a><a href="wiki.html">Wiki</a><a href="about.html">About</a>
+  </div>
+</footer>
+</body>
+</html>

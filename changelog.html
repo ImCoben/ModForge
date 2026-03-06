@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModForge Changelog</title>
+<meta name="description" content="Full version history and changelog for ModForge. See every feature added, fixed, and changed across all releases.">
+<meta name="keywords" content="modforge changelog, modforge version history, modforge updates, modforge release notes">
+<link rel="canonical" href="https://modforge.playcode.io/changelog">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--border:#2a3347;--border2:#374160;--amber:#f5a623;--amber-dim:rgba(245,166,35,0.1);--text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;--green:#4ade80;--blue:#60a5fa;--red:#f87171;--purple:#c084fc;--orange:#fb923c;--font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:24px;}
+.nav-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;}.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:4px;transition:color 0.15s;}.nav-link:hover{color:var(--text);}.nav-link.active{color:var(--amber);}
+.nav-links{display:flex;gap:4px;flex:1;}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;}
+.hero-strip{background:var(--bg2);border-bottom:1px solid var(--border);padding:40px 48px;text-align:center;}
+.hero-strip h1{font-size:clamp(22px,3.5vw,38px);font-weight:700;margin-bottom:10px;letter-spacing:-0.5px;}
+.hero-strip p{font-size:12px;color:var(--text3);font-family:var(--font-mono);}
+.content-wrap{max-width:760px;margin:0 auto;padding:48px 32px;flex:1;}
+.version-block{margin-bottom:48px;}
+.version-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.v-num{font-size:20px;font-weight:700;font-family:var(--font-mono);color:var(--amber);}
+.v-date{font-size:11px;font-family:var(--font-mono);color:var(--text3);}
+.v-latest{padding:3px 10px;background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);border-radius:10px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--green);}
+.change-group{margin-bottom:16px;}
+.change-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:inline-flex;align-items:center;gap:6px;}
+.label-added{color:var(--green);}
+.label-improved{color:var(--blue);}
+.label-fixed{color:var(--amber);}
+.label-changed{color:var(--orange);}
+.change-list{padding-left:16px;}
+.change-list li{font-size:12px;font-family:var(--font-mono);color:var(--text2);line-height:1.8;margin-bottom:2px;}
+.change-list li::marker{color:var(--border2);}
+footer{border-top:1px solid var(--border);padding:24px 32px;display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.footer-links{display:flex;gap:16px;}.footer-links a{color:var(--text3);text-decoration:none;}.footer-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link active" href="changelog.html">Changelog</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App</a>
+</nav>
+<div class="hero-strip">
+  <h1>Version History</h1>
+  <p>Every feature, fix, and change — documented as it ships.</p>
+</div>
+<div class="content-wrap">
+
+  <div class="version-block">
+    <div class="version-header">
+      <span class="v-num">v1.4</span>
+      <span class="v-date">2025 — Current</span>
+      <span class="v-latest">Latest</span>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-added">● Added</div>
+      <ul class="change-list">
+        <li>Projects page — manage multiple mod projects from a visual dashboard</li>
+        <li>Project hierarchy: Projects → Boards → Nodes</li>
+        <li>Per-project local storage with automatic migration from legacy data</li>
+        <li>Landing page, Wiki, Getting Started guide, Mod Planning guide, Mod Ideas guide, Changelog, and About pages</li>
+        <li>Sitemap.xml for SEO</li>
+        <li>Copy/paste nodes across boards with Ctrl+C / Ctrl+V</li>
+        <li>Drag nodes to board tabs to move them between boards</li>
+        <li>Import now merges boards instead of replacing the project</li>
+        <li>Edge color swatches — customise connection color independently of type</li>
+        <li>Class node type for player classes, abilities, and archetypes</li>
+      </ul>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-improved">● Improved</div>
+      <ul class="change-list">
+        <li>Flow animations on connections are now more visible — larger dots, faster movement</li>
+        <li>Connection edge labels are larger and easier to read</li>
+        <li>Collapsed nodes now correctly reposition their connection endpoints</li>
+        <li>Double-clicking a collapsed node now correctly expands it</li>
+        <li>Fixed duplicate event listeners causing collapse/expand bugs</li>
+      </ul>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-fixed">● Fixed</div>
+      <ul class="change-list">
+        <li>Clicking connections now correctly shows properties in the right panel</li>
+        <li>SVG pointer-events inheritance fix — transparent hit paths now register clicks reliably</li>
+        <li>Node title editing reverted to simple inline behaviour — no more two-click requirement</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="version-block">
+    <div class="version-header">
+      <span class="v-num">v1.3</span>
+      <span class="v-date">2025</span>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-added">● Added</div>
+      <ul class="change-list">
+        <li>Syntax highlighting in the pseudo code editor with 8 token types</li>
+        <li>Line numbers with current-line highlighting in the code editor</li>
+        <li>Bracket auto-close and Tab/Shift+Tab indent in the code editor</li>
+        <li>Animated flow direction indicators on connections (None / Forward / Reverse / Both)</li>
+        <li>Edge type colour map — each connection type has a distinct colour</li>
+        <li>Delete Connection button and Delete key support for connections</li>
+        <li>Per-node code storage (pseudoCode, mcreatorNotes, blockCode fields)</li>
+        <li>Board-level fallback code when no node is selected</li>
+      </ul>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-fixed">● Fixed</div>
+      <ul class="change-list">
+        <li>Edge selection now works reliably — connections respond to clicks</li>
+        <li>Double-clicking a node header no longer creates a new node on the canvas</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="version-block">
+    <div class="version-header">
+      <span class="v-num">v1.2</span>
+      <span class="v-date">2025</span>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-added">● Added</div>
+      <ul class="change-list">
+        <li>Changelog / Version Log tab in the right panel</li>
+        <li>Edge labels and typed connection relationships</li>
+        <li>Node Groups / Regions for visual organisation</li>
+        <li>Collapsible nodes — collapse to header-only view</li>
+        <li>Board cross-links — Board Link node type for inter-board navigation</li>
+        <li>Markdown export</li>
+        <li>Resizable left and right panels</li>
+        <li>Resizable code drawer</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="version-block">
+    <div class="version-header">
+      <span class="v-num">v1.1</span>
+      <span class="v-date">2025</span>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-added">● Added</div>
+      <ul class="change-list">
+        <li>Multiple boards per project with tab switching</li>
+        <li>Node status badges (WIP, Done, Blocked)</li>
+        <li>Tag system with filter-by-tag</li>
+        <li>Color swatches for nodes</li>
+        <li>Right-click context menu</li>
+        <li>Minimap</li>
+        <li>Node search</li>
+        <li>Auto-save every 30 seconds</li>
+        <li>JSON export and import</li>
+        <li>Block Builder tab in code editor</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="version-block">
+    <div class="version-header">
+      <span class="v-num">v1.0</span>
+      <span class="v-date">2025 — Initial Release</span>
+    </div>
+    <div class="change-group">
+      <div class="change-label label-added">● Initial Release</div>
+      <ul class="change-list">
+        <li>Visual node-and-connection canvas</li>
+        <li>11 node types: Note, Mechanic, Lore, Item, Quest, Entity, Dimension, Ritual, Code, TODO, Board Link</li>
+        <li>Drag-to-connect ports on nodes</li>
+        <li>Node resize and drag</li>
+        <li>Pan and zoom canvas</li>
+        <li>Left panel: Add Node, Filter by Tag, Node List</li>
+        <li>Right panel: Properties, Lore editor</li>
+        <li>Code editor with Pseudo Code and MCreator Notes tabs</li>
+        <li>Local storage persistence</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+<footer>
+  <span>ModForge Changelog</span>
+  <div class="footer-links">
+    <a href="index.html">Projects</a><a href="wiki.html">Wiki</a><a href="about.html">About</a>
+  </div>
+</footer>
+</body>
+</html>

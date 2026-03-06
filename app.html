@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModForge — Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --left-w: 220px; --right-w: 270px;
+  --bg:#0a0c10; --bg2:#10131a; --bg3:#161b25; --bg4:#1e2535;
+  --border:#2a3347; --border2:#374160;
+  --amber:#f5a623; --amber2:#ffbe4d; --amber-dim:rgba(245,166,35,0.15);
+  --text:#c8d4e8; --text2:#7a8ba8; --text3:#4a5a72;
+  --green:#4ade80; --blue:#60a5fa; --red:#f87171;
+  --purple:#c084fc; --teal:#2dd4bf; --orange:#fb923c; --pink:#f472b6;
+  --font-ui:'Chakra Petch',monospace; --font-mono:'JetBrains Mono',monospace;
+  --radius:4px; --shadow:0 4px 24px rgba(0,0,0,0.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui);}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--amber);}
+
+/* LAYOUT */
+#app{display:grid;grid-template-rows:42px 1fr;grid-template-columns:var(--left-w) 1fr var(--right-w);height:100vh;}
+#topbar{grid-column:1/-1;display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--bg2);padding:0 12px;z-index:100;}
+#left-panel{border-right:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;position:relative;}
+#center-panel{position:relative;overflow:hidden;background:var(--bg);}
+#right-panel{border-left:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;position:relative;}
+
+/* PANEL RESIZE HANDLES */
+.panel-resize-handle{position:absolute;top:0;bottom:0;width:6px;z-index:50;cursor:ew-resize;display:flex;align-items:center;justify-content:center;}
+.panel-resize-handle::after{content:'';width:2px;height:36px;background:var(--border2);border-radius:2px;transition:background 0.15s;pointer-events:none;}
+.panel-resize-handle:hover::after,.panel-resize-handle.dragging::after{background:var(--amber);}
+#left-resize{right:-3px;}
+#right-resize{left:-3px;}
+
+/* TOPBAR */
+.logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;margin-right:20px;white-space:nowrap;}
+.logo span{color:var(--text3);font-weight:300;}
+.logo:hover{opacity:0.8;}
+#board-tabs{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;padding:0 4px;}
+#board-tabs::-webkit-scrollbar{height:3px;}
+.board-tab{display:flex;align-items:center;gap:6px;padding:0 12px;height:42px;font-size:11px;font-weight:500;letter-spacing:1px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);white-space:nowrap;transition:all 0.15s;user-select:none;}
+.board-tab:hover{color:var(--text);background:var(--bg3);}
+.board-tab.active{color:var(--amber);border-bottom-color:var(--amber);background:var(--bg3);}
+.board-tab .tab-close{opacity:0;font-size:14px;line-height:1;padding:0 2px;border-radius:2px;}
+.board-tab:hover .tab-close{opacity:0.5;}
+.board-tab .tab-close:hover{opacity:1;background:rgba(248,113,113,0.2);color:var(--red);}
+.tab-add{padding:0 10px;height:42px;font-size:18px;color:var(--text3);cursor:pointer;display:flex;align-items:center;transition:color 0.15s;}
+.tab-add:hover{color:var(--amber);}
+.topbar-actions{display:flex;align-items:center;gap:4px;margin-left:12px;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:var(--radius);transition:all 0.15s;white-space:nowrap;}
+.btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-dim);}
+.btn.primary{background:var(--amber);color:#000;border-color:var(--amber);font-weight:700;}
+.btn.primary:hover{background:var(--amber2);border-color:var(--amber2);}
+.btn.danger:hover{border-color:var(--red);color:var(--red);background:rgba(248,113,113,0.1);}
+
+/* LEFT PANEL */
+.panel-section{padding:8px;border-bottom:1px solid var(--border);}
+.panel-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding:0 2px;}
+#search-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:6px 8px;border-radius:var(--radius);outline:none;}
+#search-input:focus{border-color:var(--amber);}
+#search-input::placeholder{color:var(--text3);}
+.node-type-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;background:transparent;border:1px solid transparent;border-radius:var(--radius);cursor:pointer;font-family:var(--font-ui);font-size:11px;font-weight:500;color:var(--text2);transition:all 0.15s;}
+.node-type-btn:hover{background:var(--bg3);border-color:var(--border);color:var(--text);}
+.type-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.node-list{flex:1;overflow-y:auto;padding:4px;}
+.node-list-item{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:var(--radius);cursor:pointer;font-size:11px;color:var(--text2);transition:all 0.12s;border:1px solid transparent;}
+.node-list-item:hover{background:var(--bg3);color:var(--text);border-color:var(--border);}
+.node-list-item.selected{background:var(--amber-dim);color:var(--amber);border-color:rgba(245,166,35,0.3);}
+.tag-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:all 0.12s;letter-spacing:0.5px;}
+.tag-pill:hover,.tag-pill.active{background:var(--amber-dim);border-color:var(--amber);color:var(--amber);}
+#tags-container{display:flex;flex-wrap:wrap;gap:4px;}
+
+/* CANVAS */
+#canvas-container{width:100%;height:100%;overflow:hidden;cursor:grab;position:relative;}
+#canvas-container.grabbing{cursor:grabbing;}
+#canvas-container.connecting{cursor:crosshair;}
+#canvas-world{position:absolute;top:0;left:0;transform-origin:0 0;}
+#canvas-svg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible;}
+#edges-group{pointer-events:all;}
+@keyframes edgeFlow{from{stroke-dashoffset:32;}to{stroke-dashoffset:0;}}
+@keyframes edgeFlowRev{from{stroke-dashoffset:-32;}to{stroke-dashoffset:0;}}
+.edge-flow-fwd{stroke-dasharray:8 23;animation:edgeFlow 0.7s linear infinite;pointer-events:none;}
+.edge-flow-rev{stroke-dasharray:8 23;animation:edgeFlowRev 0.7s linear infinite;pointer-events:none;}
+#canvas-container,#canvas-world,#nodes-container{user-select:none;-webkit-user-select:none;}
+#canvas-container input,#canvas-container textarea{user-select:text;-webkit-user-select:text;}
+#canvas-container::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,var(--border) 1px,transparent 1px);background-size:28px 28px;opacity:0.4;pointer-events:none;}
+
+/* GROUPS */
+.node-group{position:absolute;border-radius:10px;border:2px dashed;cursor:move;user-select:none;}
+.group-label-wrap{position:absolute;top:8px;left:12px;display:flex;align-items:center;gap:6px;}
+.group-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;outline:none;background:transparent;border:none;font-family:var(--font-ui);}
+.group-label:focus{text-decoration:underline;text-decoration-style:dotted;}
+.group-resize{position:absolute;bottom:0;right:0;width:16px;height:16px;cursor:se-resize;}
+.group-resize::after{content:'';position:absolute;bottom:4px;right:4px;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:1px;opacity:0.5;}
+.group-del{opacity:0;position:absolute;top:6px;right:8px;cursor:pointer;font-size:14px;color:rgba(255,255,255,0.4);transition:opacity 0.15s;}
+.node-group:hover .group-del{opacity:1;}
+
+/* NODES */
+.node{position:absolute;border:1px solid var(--border2);border-radius:6px;background:var(--bg3);box-shadow:0 2px 12px rgba(0,0,0,0.4);min-width:180px;cursor:default;user-select:none;transition:box-shadow 0.15s;display:flex;flex-direction:column;overflow:hidden;}
+.node:hover{box-shadow:0 4px 20px rgba(0,0,0,0.6);}
+.node.selected{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,166,35,0.3),0 4px 20px rgba(0,0,0,0.6);}
+.node.collapsed .node-body,.node.collapsed .node-tags,.node.collapsed .node-footer{display:none;}
+.node.collapsed{height:auto!important;}
+.node-header{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:5px 5px 0 0;cursor:move;border-bottom:1px solid rgba(255,255,255,0.05);min-width:0;}
+.node.collapsed .node-header{border-bottom:none;border-radius:6px;}
+.node-color-bar{width:3px;height:14px;border-radius:2px;flex-shrink:0;}
+.node-collapse-btn{font-size:10px;color:var(--text3);cursor:pointer;flex-shrink:0;padding:0 2px;transition:color 0.12s;}
+.node-collapse-btn:hover{color:var(--text);}
+.node-title{font-size:12px;font-weight:600;flex:1;min-width:0;outline:none;background:transparent;border:none;color:var(--text);font-family:var(--font-ui);cursor:inherit;letter-spacing:0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.node-title:focus{cursor:text;color:var(--amber);white-space:normal;overflow:visible;}
+.node-type-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);flex-shrink:0;}
+/* Status badge */
+.node-status{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 5px;border-radius:3px;flex-shrink:0;cursor:pointer;}
+.status-none{background:transparent;color:var(--text3);border:1px solid var(--border);}
+.status-wip{background:rgba(245,166,35,0.15);color:var(--amber);border:1px solid rgba(245,166,35,0.3);}
+.status-done{background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.3);}
+.status-blocked{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
+/* Floating action toolbar */
+.node-actions{position:absolute;top:-32px;right:4px;display:flex;gap:2px;background:var(--bg2);border:1px solid var(--border2);border-radius:5px;padding:3px 4px;opacity:0;pointer-events:none;transition:opacity 0.15s;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,0.5);}
+.node:hover .node-actions{opacity:1;pointer-events:all;}
+.node-action-btn{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;cursor:pointer;font-size:12px;color:var(--text2);transition:all 0.12s;flex-shrink:0;}
+.node-action-btn:hover{background:var(--bg4);color:var(--text);}
+.node-action-btn.delete:hover{color:var(--red);background:rgba(248,113,113,0.15);}
+.node-body{padding:8px 10px;flex:1;display:flex;flex-direction:column;min-height:0;}
+.node-content{font-size:11px;color:var(--text2);background:transparent;border:none;width:100%;resize:none;outline:none;font-family:var(--font-mono);line-height:1.5;flex:1;min-height:40px;}
+.node-content:focus{color:var(--text);}
+/* crosslink node style */
+.node.crosslink-node{border-style:dashed;}
+.crosslink-target{font-size:10px;color:var(--blue);cursor:pointer;padding:4px 10px 6px;font-family:var(--font-mono);}
+.crosslink-target:hover{text-decoration:underline;}
+.node-tags{display:flex;flex-wrap:wrap;gap:3px;padding:0 10px 8px;flex-shrink:0;}
+.node-tag{font-size:9px;padding:1px 6px;border-radius:8px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.25);color:var(--amber);font-weight:600;letter-spacing:0.5px;}
+.node-footer{display:flex;align-items:center;gap:4px;padding:6px 12px 14px;border-top:1px solid rgba(255,255,255,0.04);flex-shrink:0;}
+.node-port{width:10px;height:10px;border-radius:50%;background:var(--bg4);border:2px solid var(--border2);cursor:crosshair;transition:all 0.15s;flex-shrink:0;}
+.node-port:hover,.node-port.active{border-color:var(--amber);background:var(--amber);box-shadow:0 0 6px var(--amber);}
+.node-resize{position:absolute;bottom:0;right:0;width:14px;height:14px;cursor:se-resize;}
+.node-resize::after{content:'';position:absolute;bottom:3px;right:3px;width:6px;height:6px;border-right:2px solid var(--border2);border-bottom:2px solid var(--border2);border-radius:1px;}
+
+/* EDGE SVG */
+.edge-path{stroke:var(--border2);stroke-width:2;fill:none;cursor:pointer;transition:stroke 0.15s;}
+.edge-path:hover{stroke:var(--amber);stroke-width:2.5;}
+.edge-path.selected{stroke:var(--amber);}
+.edge-label-bg{fill:var(--bg3);rx:3;}
+.edge-label-text{fill:var(--text2);font-size:10px;font-family:'Chakra Petch',monospace;font-weight:600;letter-spacing:0.5px;}
+.edge-label-text.selected-label{fill:var(--amber);}
+.temp-edge{stroke:var(--amber);stroke-width:2;fill:none;stroke-dasharray:5,3;pointer-events:none;}
+
+/* EDGE TYPE COLOR MAP applied via JS */
+
+/* MINIMAP */
+#minimap{position:absolute;bottom:30px;right:16px;width:140px;height:90px;background:rgba(16,19,26,0.9);border:1px solid var(--border2);border-radius:4px;overflow:hidden;z-index:20;}
+#minimap canvas{width:100%;height:100%;}
+#zoom-controls{position:absolute;bottom:30px;right:168px;display:flex;flex-direction:column;gap:3px;z-index:20;}
+.zoom-btn{width:28px;height:28px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--text2);transition:all 0.12s;}
+.zoom-btn:hover{border-color:var(--amber);color:var(--amber);}
+#zoom-level{text-align:center;font-size:9px;color:var(--text3);font-family:var(--font-mono);padding:2px 0;}
+.canvas-help{position:absolute;bottom:30px;left:12px;font-size:10px;color:var(--text3);font-family:var(--font-mono);pointer-events:none;line-height:1.6;}
+
+/* RIGHT PANEL */
+.right-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;}
+.right-tabs::-webkit-scrollbar{height:2px;}
+.right-tab{padding:8px 10px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;flex-shrink:0;}
+.right-tab:hover{color:var(--text);}
+.right-tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+.right-tab-content{flex:1;overflow-y:auto;display:none;flex-direction:column;}
+.right-tab-content.active{display:flex;}
+
+/* PROPERTIES */
+.prop-group{padding:10px;border-bottom:1px solid var(--border);}
+.prop-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.prop-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text3);width:64px;flex-shrink:0;}
+.prop-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:5px 7px;border-radius:var(--radius);outline:none;}
+.prop-input:focus{border-color:var(--amber);}
+.prop-select{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-ui);font-size:11px;padding:5px 7px;border-radius:var(--radius);outline:none;cursor:pointer;}
+.prop-select:focus{border-color:var(--amber);}
+.color-swatches{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;}
+.color-swatch{width:22px;height:22px;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:all 0.12s;}
+.color-swatch:hover{transform:scale(1.15);}
+.color-swatch.selected{border-color:white;}
+.tag-input-row{display:flex;gap:5px;}
+.tag-input-row .prop-input{flex:1;}
+#selected-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.selected-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:10px;background:var(--amber-dim);border:1px solid rgba(245,166,35,0.3);color:var(--amber);font-size:10px;font-weight:600;cursor:pointer;}
+.selected-tag:hover{background:rgba(248,113,113,0.15);border-color:rgba(248,113,113,0.3);color:var(--red);}
+.no-selection{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--text3);font-size:11px;text-align:center;padding:20px;}
+.no-selection .icon{font-size:28px;opacity:0.3;}
+
+/* CODE DRAWER */
+#code-drawer{position:absolute;bottom:0;left:0;right:0;background:var(--bg2);border-top:2px solid var(--border2);z-index:50;display:flex;flex-direction:column;transform:translateY(100%);transition:transform 0.25s cubic-bezier(0.16,1,0.3,1);height:340px;min-height:120px;max-height:calc(100vh - 100px);}
+#code-drawer.open{transform:translateY(0);}
+#drawer-resize-handle{position:absolute;top:-5px;left:0;right:0;height:10px;cursor:ns-resize;z-index:10;display:flex;align-items:center;justify-content:center;}
+#drawer-resize-handle::after{content:'';width:40px;height:3px;background:var(--border2);border-radius:2px;transition:background 0.15s;pointer-events:none;}
+#drawer-resize-handle:hover::after,#drawer-resize-handle.dragging::after{background:var(--amber);}
+#code-drawer-header{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-bottom:1px solid var(--border);flex-shrink:0;}
+#code-drawer-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);}
+.code-tabs{display:flex;gap:1px;margin-left:12px;}
+.code-tab{padding:0 12px;height:36px;display:flex;align-items:center;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;}
+.code-tab:hover{color:var(--text);}
+.code-tab.active{color:var(--amber);border-bottom-color:var(--amber);}
+#code-drawer-close{margin-left:auto;cursor:pointer;color:var(--text3);font-size:16px;padding:4px;border-radius:3px;transition:all 0.12s;}
+#code-drawer-close:hover{color:var(--text);background:var(--bg3);}
+.code-content{flex:1;display:none;overflow:hidden;}
+.code-content.active{display:flex;flex-direction:column;}
+/* PSEUDO CODE EDITOR WITH SYNTAX HIGHLIGHT */
+#pseudo-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg);}
+#pseudo-highlight,#pseudo-editor{
+  position:absolute;inset:0;
+  font-family:var(--font-mono);font-size:12px;line-height:1.7;
+  padding:12px 12px 12px 48px; /* left pad for line numbers */
+  margin:0;border:none;outline:none;
+  white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;
+  tab-size:2;
+}
+#pseudo-highlight{
+  color:var(--text2);background:var(--bg);
+  overflow:hidden;pointer-events:none;z-index:1;
+  border-right:none;
+}
+#pseudo-editor{
+  color:transparent;caret-color:var(--text);
+  background:transparent;resize:none;z-index:2;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-text-fill-color:transparent;
+}
+#pseudo-editor::placeholder{-webkit-text-fill-color:var(--text3);color:var(--text3);}
+/* line number gutter */
+#pseudo-gutter{
+  position:absolute;top:0;left:0;bottom:0;width:40px;
+  background:var(--bg2);border-right:1px solid var(--border);
+  padding:12px 0;z-index:3;pointer-events:none;overflow:hidden;
+}
+.ln{display:block;font-family:var(--font-mono);font-size:11px;line-height:1.7;
+  text-align:right;padding-right:8px;color:var(--text3);user-select:none;}
+.ln.active{color:var(--amber);}
+/* token colours */
+.hl-kw  {color:#c084fc;}                        /* keywords */
+.hl-mc  {color:#2dd4bf;}                        /* minecraft/mcreator terms */
+.hl-fn  {color:#60a5fa;}                        /* function calls */
+.hl-str {color:#4ade80;}                        /* strings */
+.hl-num {color:#fb923c;}                        /* numbers */
+.hl-cmt {color:#4a5a72;font-style:italic;}      /* comments */
+.hl-op  {color:#f5a623;}                        /* operators */
+.hl-brk {color:#7a8ba8;}                        /* brackets */
+.hl-at  {color:#f472b6;}                        /* @decorators / special */
+
+/* BLOCK CODE */
+#block-canvas{flex:1;display:flex;overflow:hidden;}
+#block-palette{width:160px;border-right:1px solid var(--border);padding:8px;overflow-y:auto;flex-shrink:0;}
+#block-workspace{flex:1;overflow:auto;padding:12px;background:var(--bg);}
+.block-category{margin-bottom:10px;}
+.block-cat-label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.palette-block{padding:5px 8px;border-radius:var(--radius);font-size:10px;font-weight:600;cursor:grab;margin-bottom:3px;color:white;transition:transform 0.1s;user-select:none;}
+.palette-block:hover{transform:scale(1.03);}
+.workspace-block{padding:7px 12px;border-radius:4px;font-size:11px;font-weight:600;cursor:grab;user-select:none;display:flex;align-items:center;gap:8px;margin-bottom:4px;color:white;font-family:var(--font-mono);}
+.workspace-block .block-input{background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.2);border-radius:3px;padding:2px 6px;font-size:10px;font-family:var(--font-mono);color:white;outline:none;width:80px;}
+.workspace-block .block-del{margin-left:auto;opacity:0;cursor:pointer;font-size:12px;transition:opacity 0.12s;padding:0 4px;}
+.workspace-block:hover .block-del{opacity:0.6;}
+.drop-zone{height:20px;border:1px dashed var(--border);border-radius:3px;margin-bottom:3px;transition:all 0.15s;}
+.drop-zone.over{border-color:var(--amber);background:var(--amber-dim);}
+.lore-editor{flex:1;background:transparent;border:none;color:var(--text);font-family:var(--font-mono);font-size:12px;padding:12px;outline:none;resize:none;line-height:1.7;}
+.lore-editor::placeholder{color:var(--text3);}
+.lore-stats{padding:8px 10px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);font-family:var(--font-mono);display:flex;gap:12px;flex-shrink:0;}
+
+/* CHANGELOG */
+#changelog-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.changelog-toolbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.changelog-list{flex:1;overflow-y:auto;padding:6px;}
+.changelog-entry{background:var(--bg3);border:1px solid var(--border);border-radius:5px;margin-bottom:6px;overflow:hidden;transition:border-color 0.15s;}
+.changelog-entry:hover{border-color:var(--border2);}
+.changelog-entry-header{display:flex;align-items:center;gap:7px;padding:7px 10px;cursor:pointer;}
+.cl-version{font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--amber);}
+.cl-date{font-size:10px;color:var(--text3);font-family:var(--font-mono);}
+.cl-cat{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:10px;flex-shrink:0;}
+.cl-added{background:rgba(74,222,128,0.15);color:var(--green);border:1px solid rgba(74,222,128,0.3);}
+.cl-changed{background:rgba(96,165,250,0.15);color:var(--blue);border:1px solid rgba(96,165,250,0.3);}
+.cl-fixed{background:rgba(245,166,35,0.15);color:var(--amber);border:1px solid rgba(245,166,35,0.3);}
+.cl-removed{background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.3);}
+.cl-lore{background:rgba(192,132,252,0.15);color:var(--purple);border:1px solid rgba(192,132,252,0.3);}
+.changelog-entry-body{padding:0 10px 10px;font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.5;display:none;}
+.changelog-entry.open .changelog-entry-body{display:block;}
+.changelog-entry-actions{display:flex;gap:4px;margin-left:auto;}
+.cl-action{font-size:11px;color:var(--text3);cursor:pointer;padding:2px 4px;border-radius:3px;transition:all 0.12s;}
+.cl-action:hover{background:var(--bg4);color:var(--text);}
+.cl-action.del:hover{color:var(--red);}
+.cl-chevron{font-size:10px;color:var(--text3);transition:transform 0.15s;margin-left:auto;}
+.changelog-entry.open .cl-chevron{transform:rotate(90deg);}
+
+/* NEW CHANGELOG FORM */
+#cl-form{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:10px;margin:6px;flex-shrink:0;}
+#cl-form-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:8px;}
+.cl-form-row{display:flex;gap:5px;margin-bottom:6px;}
+.cl-form-input{flex:1;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:5px 7px;border-radius:var(--radius);outline:none;}
+.cl-form-input:focus{border-color:var(--amber);}
+.cl-form-select{background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:var(--font-ui);font-size:11px;padding:5px 7px;border-radius:var(--radius);outline:none;cursor:pointer;}
+.cl-form-select:focus{border-color:var(--amber);}
+.cl-form-textarea{width:100%;background:var(--bg4);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:11px;padding:6px 8px;border-radius:var(--radius);outline:none;resize:vertical;min-height:50px;margin-bottom:6px;}
+.cl-form-textarea:focus{border-color:var(--amber);}
+
+/* SEARCH */
+.search-results{padding:6px 4px;}
+.search-result-item{padding:5px 8px;border-radius:var(--radius);cursor:pointer;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:7px;transition:all 0.1s;}
+.search-result-item:hover{background:var(--bg3);color:var(--text);}
+.search-highlight{color:var(--amber);font-weight:700;}
+
+/* CONTEXT MENU */
+#ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:4px;z-index:1000;box-shadow:var(--shadow);min-width:170px;display:none;}
+.ctx-item{padding:6px 12px;font-size:11px;color:var(--text);cursor:pointer;border-radius:3px;display:flex;align-items:center;gap:8px;transition:all 0.1s;}
+.ctx-item:hover{background:var(--bg4);color:var(--amber);}
+.ctx-item.danger:hover{color:var(--red);background:rgba(248,113,113,0.1);}
+.ctx-sep{height:1px;background:var(--border);margin:3px 0;}
+.ctx-submenu-label{padding:3px 12px;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);}
+
+/* STATUS BAR */
+#status-bar{position:absolute;bottom:0;left:0;right:0;height:22px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:16px;font-size:10px;font-family:var(--font-mono);color:var(--text3);z-index:10;pointer-events:none;}
+.status-item{display:flex;align-items:center;gap:5px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:24px;min-width:360px;box-shadow:var(--shadow);}
+.modal h3{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:16px;}
+.modal-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:12px;padding:8px 10px;border-radius:var(--radius);outline:none;margin-bottom:12px;}
+.modal-input:focus{border-color:var(--amber);}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;}
+
+@keyframes fadeIn{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
+.node,.node-group{animation:fadeIn 0.15s ease;}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <a class="logo" href="index.html" style="text-decoration:none;cursor:pointer;">Mod<span>Forge</span></a>
+    <div id="project-label" style="font-size:10px;font-family:var(--font-mono);color:var(--text3);margin-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;"></div>
+    <div id="board-tabs"></div>
+    <div class="tab-add" onclick="newBoard()" title="New Board">+</div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="toggleCodeDrawer()">⌨ Editor</button>
+      <button class="btn" onclick="exportMarkdown()">↓ Markdown</button>
+      <button class="btn" onclick="exportProject()">↓ Export</button>
+      <button class="btn" onclick="importProject()">↑ Import</button>
+      <input type="file" id="import-file" style="display:none" accept=".json" onchange="handleImport(this)">
+    </div>
+  </div>
+
+  <!-- LEFT PANEL -->
+  <div id="left-panel">
+    <div class="panel-resize-handle" id="left-resize"></div>
+    <div class="panel-section">
+      <div class="panel-label">Search</div>
+      <input type="text" id="search-input" placeholder="Search nodes, tags..." oninput="handleSearch(this.value)">
+    </div>
+    <div class="panel-section" id="search-results-section" style="display:none">
+      <div class="panel-label">Results</div>
+      <div id="search-results" class="search-results"></div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Add Node</div>
+      <div id="node-type-list"></div>
+      <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn" style="font-size:9px;padding:4px 7px" onclick="addGroupToBoard()">▣ Add Group</button>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-label">Filter by Tag</div>
+      <div id="tags-container"><span style="font-size:10px;color:var(--text3)">No tags yet</span></div>
+    </div>
+    <div style="padding:8px 8px 4px;border-bottom:1px solid var(--border)">
+      <div class="panel-label" style="margin-bottom:0">Nodes on Board</div>
+    </div>
+    <div class="node-list" id="node-list"></div>
+  </div>
+
+  <!-- CENTER PANEL -->
+  <div id="center-panel">
+    <div id="canvas-container">
+      <div id="canvas-world">
+        <svg id="canvas-svg" width="6000" height="6000">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#374160"/></marker>
+            <marker id="arrow-sel" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#f5a623"/></marker>
+          </defs>
+          <g id="edges-group"></g>
+          <path id="temp-edge-path" class="temp-edge" d="" style="display:none"/>
+        </svg>
+        <div id="groups-container"></div>
+        <div id="nodes-container"></div>
+      </div>
+    </div>
+    <div id="minimap"><canvas id="minimap-canvas"></canvas></div>
+    <div id="zoom-controls">
+      <div class="zoom-btn" onclick="zoom(0.2)">+</div>
+      <div id="zoom-level">100%</div>
+      <div class="zoom-btn" onclick="zoom(-0.2)">−</div>
+      <div class="zoom-btn" onclick="resetView()">⊙</div>
+    </div>
+    <div class="canvas-help">Scroll: pan · Ctrl+Scroll: zoom<br>Dbl-click: new node · Right-click: menu</div>
+    <div id="status-bar">
+      <div class="status-item"><div class="status-dot"></div><span id="status-text">Ready</span></div>
+      <div class="status-item">Nodes: <span id="node-count">0</span></div>
+      <div class="status-item">Edges: <span id="edge-count">0</span></div>
+      <div class="status-item" id="cursor-pos">0, 0</div>
+    </div>
+    <!-- CODE DRAWER -->
+    <div id="code-drawer">
+      <div id="drawer-resize-handle"></div>
+      <div id="code-drawer-header">
+        <span id="code-drawer-title">Code Editor</span>
+        <div class="code-tabs">
+          <div class="code-tab active" data-tab="pseudo" onclick="switchCodeTab('pseudo')">Pseudo Code</div>
+          <div class="code-tab" data-tab="blocks" onclick="switchCodeTab('blocks')">Block Builder</div>
+          <div class="code-tab" data-tab="mcreator" onclick="switchCodeTab('mcreator')">MCreator Notes</div>
+        </div>
+        <span id="code-drawer-close" onclick="toggleCodeDrawer()">×</span>
+      </div>
+      <div class="code-content active" id="tab-pseudo">
+        <div id="pseudo-wrap">
+          <div id="pseudo-gutter"></div>
+          <div id="pseudo-highlight" aria-hidden="true"></div>
+          <textarea id="pseudo-editor" placeholder="// Write pseudo code or logic notes here...&#10;// Tip: Ctrl+E to toggle this panel" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+      </div>
+      <div class="code-content" id="tab-blocks">
+        <div id="block-canvas">
+          <div id="block-palette">
+            <div class="block-category"><div class="block-cat-label">Events</div>
+              <div class="palette-block" style="background:#1d4ed8" draggable="true" data-block="on_event">On Event</div>
+              <div class="palette-block" style="background:#1e40af" draggable="true" data-block="on_tick">On Tick</div>
+              <div class="palette-block" style="background:#1d4ed8" draggable="true" data-block="on_interact">On Interact</div>
+              <div class="palette-block" style="background:#1d4ed8" draggable="true" data-block="on_break">On Break</div>
+              <div class="palette-block" style="background:#1d4ed8" draggable="true" data-block="on_craft">On Craft</div>
+            </div>
+            <div class="block-category"><div class="block-cat-label">Logic</div>
+              <div class="palette-block" style="background:#7c3aed" draggable="true" data-block="if">If</div>
+              <div class="palette-block" style="background:#6d28d9" draggable="true" data-block="else">Else</div>
+              <div class="palette-block" style="background:#7c3aed" draggable="true" data-block="for_loop">For Loop</div>
+              <div class="palette-block" style="background:#7c3aed" draggable="true" data-block="while">While</div>
+            </div>
+            <div class="block-category"><div class="block-cat-label">Actions</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="give_item">Give Item</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="set_block">Set Block</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="spawn_entity">Spawn Entity</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="play_sound">Play Sound</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="send_msg">Send Message</div>
+              <div class="palette-block" style="background:#065f46" draggable="true" data-block="add_effect">Add Effect</div>
+              <div class="palette-block" style="background:#14532d" draggable="true" data-block="run_command">Run Command</div>
+            </div>
+            <div class="block-category"><div class="block-cat-label">Variables</div>
+              <div class="palette-block" style="background:#92400e" draggable="true" data-block="set_var">Set Variable</div>
+              <div class="palette-block" style="background:#78350f" draggable="true" data-block="get_var">Get Variable</div>
+              <div class="palette-block" style="background:#92400e" draggable="true" data-block="check_var">Check Variable</div>
+            </div>
+            <div class="block-category"><div class="block-cat-label">Output</div>
+              <div class="palette-block" style="background:#9f1239" draggable="true" data-block="return">Return</div>
+              <div class="palette-block" style="background:#881337" draggable="true" data-block="cancel">Cancel Event</div>
+            </div>
+          </div>
+          <div id="block-workspace">
+            <div id="block-list"></div>
+            <div class="drop-zone" id="main-drop-zone" ondragover="blockDragOver(event)" ondrop="blockDrop(event,-1)"></div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="btn" onclick="exportBlocksAsPseudo()">→ Export as Pseudo Code</button>
+              <button class="btn danger" onclick="clearBlocks()">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="code-content" id="tab-mcreator">
+        <textarea class="lore-editor" id="mcreator-notes" placeholder="// MCreator Notes — procedures, element types, Java snippets..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="right-panel">
+    <div class="panel-resize-handle" id="right-resize"></div>
+    <div class="right-tabs">
+      <div class="right-tab active" data-rtab="props" onclick="switchRightTab('props')">Props</div>
+      <div class="right-tab" data-rtab="lore" onclick="switchRightTab('lore')">Lore</div>
+      <div class="right-tab" data-rtab="changelog" onclick="switchRightTab('changelog')">Log</div>
+      <div class="right-tab" data-rtab="board" onclick="switchRightTab('board')">Board</div>
+    </div>
+
+    <!-- PROPS TAB -->
+    <div class="right-tab-content active" id="rtab-props">
+      <div class="no-selection" id="no-selection"><div class="icon">◈</div><div>Select a node or edge<br>to edit its properties</div></div>
+      <div id="props-content" style="display:none;flex:1;overflow-y:auto;flex-direction:column">
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:8px">Node Info</div>
+          <div class="prop-row"><span class="prop-label">Title</span><input class="prop-input" id="prop-title" oninput="updateSelectedNode('title',this.value)" placeholder="Node title..."></div>
+          <div class="prop-row"><span class="prop-label">Type</span>
+            <select class="prop-select" id="prop-type" onchange="updateSelectedNode('type',this.value)">
+              <option value="note">Note</option>
+              <option value="mechanic">Mechanic</option>
+              <option value="lore">Lore</option>
+              <option value="item">Item</option>
+              <option value="quest">Quest</option>
+              <option value="entity">Entity</option>
+              <option value="dimension">Dimension</option>
+              <option value="ritual">Ritual</option>
+              <option value="class">Class</option>
+              <option value="code">Code</option>
+              <option value="todo">TODO</option>
+              <option value="crosslink">↗ Board Link</option>
+            </select>
+          </div>
+          <div class="prop-row"><span class="prop-label">Status</span>
+            <select class="prop-select" id="prop-status" onchange="updateSelectedNode('status',this.value)">
+              <option value="">— None —</option>
+              <option value="wip">WIP</option>
+              <option value="done">Done</option>
+              <option value="blocked">Blocked</option>
+            </select>
+          </div>
+          <div id="crosslink-row" class="prop-row" style="display:none"><span class="prop-label">Target</span>
+            <select class="prop-select" id="prop-crosslink" onchange="updateSelectedNode('targetBoardId',this.value)"></select>
+          </div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Color</div>
+          <div class="color-swatches" id="color-swatches"></div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Tags</div>
+          <div class="tag-input-row">
+            <input class="prop-input" id="tag-input" placeholder="Add tag..." onkeydown="if(event.key==='Enter')addTagToSelected()">
+            <button class="btn" onclick="addTagToSelected()">+</button>
+          </div>
+          <div id="selected-tags"></div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Notes</div>
+          <textarea class="prop-input" id="prop-notes" rows="4" style="resize:vertical;font-family:var(--font-mono);font-size:11px" oninput="updateSelectedNode('notes',this.value)" placeholder="Additional notes..."></textarea>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Actions</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn" onclick="openCodeForSelected()">⌨ Edit Code</button>
+            <button class="btn" onclick="duplicateSelected()">⧉ Duplicate</button>
+            <button class="btn danger" onclick="deleteSelected()">⌫ Delete</button>
+          </div>
+        </div>
+      </div>
+      <!-- EDGE PROPS -->
+      <div id="edge-props-content" style="display:none;flex:1;overflow-y:auto;flex-direction:column">
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:8px">Edge Info</div>
+          <div class="prop-row"><span class="prop-label">Label</span><input class="prop-input" id="edge-label-input" placeholder="e.g. triggers, requires..." oninput="updateSelectedEdge('label',this.value)"></div>
+          <div class="prop-row"><span class="prop-label">Type</span>
+            <select class="prop-select" id="edge-type-select" onchange="updateSelectedEdge('edgeType',this.value)">
+              <option value="">— None —</option>
+              <option value="triggers">Triggers</option>
+              <option value="requires">Requires</option>
+              <option value="drops">Drops</option>
+              <option value="unlocks">Unlocks</option>
+              <option value="blocks">Blocks</option>
+              <option value="spawns">Spawns</option>
+              <option value="leads-to">Leads To</option>
+              <option value="uses">Uses</option>
+            </select>
+          </div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Color</div>
+          <div class="color-swatches" id="edge-color-swatches"></div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:8px">Flow Direction</div>
+          <div style="font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-bottom:8px">Animated dots show connection direction</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn" id="flow-off-btn"    onclick="updateSelectedEdge('flow','none')"    style="font-size:9px">✕ None</button>
+            <button class="btn" id="flow-fwd-btn"    onclick="updateSelectedEdge('flow','forward')" style="font-size:9px">→ Forward</button>
+            <button class="btn" id="flow-rev-btn"    onclick="updateSelectedEdge('flow','reverse')" style="font-size:9px">← Reverse</button>
+            <button class="btn" id="flow-both-btn"   onclick="updateSelectedEdge('flow','both')"    style="font-size:9px">↔ Both</button>
+          </div>
+        </div>
+        <div class="prop-group">
+          <div class="panel-label" style="margin-bottom:6px">Actions</div>
+          <button class="btn danger" onclick="deleteSelectedEdge()" style="width:100%;justify-content:center">⌫ Delete Connection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LORE TAB -->
+    <div class="right-tab-content" id="rtab-lore" style="flex-direction:column">
+      <div style="padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0">
+        <div class="panel-label" style="margin-bottom:0">World Lore & Story</div>
+      </div>
+      <textarea class="lore-editor" id="lore-editor" placeholder="Write your mod's lore, backstory, world-building..."></textarea>
+      <div class="lore-stats" id="lore-stats">Words: 0 · Chars: 0</div>
+    </div>
+
+    <!-- CHANGELOG TAB -->
+    <div class="right-tab-content" id="rtab-changelog" style="flex-direction:column;overflow:hidden;">
+      <div id="changelog-panel">
+        <div class="changelog-toolbar">
+          <div class="panel-label" style="margin-bottom:0;flex:1">Version Log</div>
+          <button class="btn primary" style="padding:4px 8px;font-size:9px" onclick="toggleClForm()">+ New Entry</button>
+        </div>
+        <div id="cl-form" style="display:none">
+          <div id="cl-form-title">New Entry</div>
+          <div class="cl-form-row">
+            <input class="cl-form-input" id="cl-version" placeholder="v1.0.0" style="width:70px;flex:none">
+            <input class="cl-form-input" id="cl-date" type="date">
+            <select class="cl-form-select" id="cl-cat">
+              <option value="added">Added</option>
+              <option value="changed">Changed</option>
+              <option value="fixed">Fixed</option>
+              <option value="removed">Removed</option>
+              <option value="lore">Lore</option>
+            </select>
+          </div>
+          <textarea class="cl-form-textarea" id="cl-desc" placeholder="Describe what changed..."></textarea>
+          <div style="display:flex;gap:5px">
+            <button class="btn primary" style="font-size:9px" onclick="submitChangelogEntry()">Add Entry</button>
+            <button class="btn" style="font-size:9px" onclick="toggleClForm()">Cancel</button>
+          </div>
+        </div>
+        <div class="changelog-list" id="changelog-list"></div>
+      </div>
+    </div>
+
+    <!-- BOARD TAB -->
+    <div class="right-tab-content" id="rtab-board" style="flex-direction:column">
+      <div class="prop-group">
+        <div class="panel-label" style="margin-bottom:8px">Board Settings</div>
+        <div class="prop-row"><span class="prop-label">Name</span><input class="prop-input" id="board-name-input" oninput="updateBoardName(this.value)" placeholder="Board name..."></div>
+      </div>
+      <div class="prop-group">
+        <div class="panel-label" style="margin-bottom:8px">Stats</div>
+        <div id="board-stats" style="font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:2"></div>
+      </div>
+      <div class="prop-group">
+        <div class="panel-label" style="margin-bottom:8px">Actions</div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <button class="btn" onclick="fitAllNodes()">⊞ Fit All Nodes</button>
+          <button class="btn" onclick="autoLayout()">⊟ Auto Layout</button>
+          <button class="btn" onclick="clearEdges()">⌁ Clear Edges</button>
+          <button class="btn danger" onclick="clearBoard()">✕ Clear Board</button>
+        </div>
+      </div>
+      <div class="prop-group">
+        <div class="panel-label" style="margin-bottom:6px">Storage</div>
+        <div style="font-size:10px;color:var(--text3);font-family:var(--font-mono);margin-bottom:6px" id="storage-info">Saved locally</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn" onclick="exportProject()">Export JSON</button>
+          <button class="btn" onclick="importProject()">Import JSON</button>
+          <button class="btn" onclick="exportMarkdown()">Export .md</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAddNode()">+ Add Node Here</div>
+  <div class="ctx-item" onclick="addGroupAtCtx()">▣ Add Group Here</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-edit" onclick="ctxEditNode()" style="display:none">✎ Edit Node</div>
+  <div class="ctx-item" id="ctx-code" onclick="ctxOpenCode()" style="display:none">⌨ Open Code</div>
+  <div class="ctx-item" id="ctx-collapse" onclick="ctxToggleCollapse()" style="display:none">⊟ Collapse / Expand</div>
+  <div class="ctx-item" id="ctx-dup" onclick="ctxDuplicate()" style="display:none">⧉ Duplicate</div>
+  <div class="ctx-sep" id="ctx-sep2" style="display:none"></div>
+  <div class="ctx-item danger" id="ctx-del" onclick="ctxDelete()" style="display:none">⌫ Delete</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const NODE_TYPES = {
+  note:      {label:'Note',      color:'#60a5fa'},
+  mechanic:  {label:'Mechanic',  color:'#f59e0b'},
+  lore:      {label:'Lore',      color:'#c084fc'},
+  item:      {label:'Item',      color:'#4ade80'},
+  quest:     {label:'Quest',     color:'#fb923c'},
+  entity:    {label:'Entity',    color:'#2dd4bf'},
+  dimension: {label:'Dimension', color:'#e879f9'},
+  ritual:    {label:'Ritual',    color:'#f43f5e'},
+  class:     {label:'Class',     color:'#16a085'},
+  code:      {label:'Code',      color:'#94a3b8'},
+  todo:      {label:'TODO',      color:'#facc15'},
+  crosslink: {label:'Board Link',color:'#60a5fa'},
+};
+const EDGE_COLORS = {
+  triggers:'#f59e0b', requires:'#f87171', drops:'#4ade80',
+  unlocks:'#c084fc', blocks:'#f43f5e', spawns:'#2dd4bf',
+  'leads-to':'#60a5fa', uses:'#94a3b8',
+};
+const COLORS = ['#60a5fa','#4ade80','#f59e0b','#c084fc','#fb923c','#2dd4bf','#e879f9','#f43f5e','#94a3b8','#facc15','#f472b6','#34d399'];
+const GROUP_COLORS = [
+  {border:'rgba(96,165,250,0.5)',fill:'rgba(96,165,250,0.05)',label:'#60a5fa'},
+  {border:'rgba(74,222,128,0.5)',fill:'rgba(74,222,128,0.05)',label:'#4ade80'},
+  {border:'rgba(245,166,35,0.5)',fill:'rgba(245,166,35,0.05)',label:'#f5a623'},
+  {border:'rgba(192,132,252,0.5)',fill:'rgba(192,132,252,0.05)',label:'#c084fc'},
+  {border:'rgba(248,113,113,0.5)',fill:'rgba(248,113,113,0.05)',label:'#f87171'},
+  {border:'rgba(45,212,191,0.5)',fill:'rgba(45,212,191,0.05)',label:'#2dd4bf'},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// PROJECT ID FROM URL
+// ═══════════════════════════════════════════════════════════════
+const PROJECT_ID = new URLSearchParams(window.location.search).get('project') || 'modforge_v3_default';
+const STORAGE_KEY = PROJECT_ID.startsWith('proj_') ? 'modforge_proj_' + PROJECT_ID : 'modforge_v3';
+
+function updateProjectMeta(){
+  // Update the project index with current board/node counts
+  try{
+    const projects = JSON.parse(localStorage.getItem('modforge_projects')||'{}');
+    if(projects[PROJECT_ID]){
+      const board = state.boards[state.activeBoardId];
+      const totalNodes = Object.values(state.boards).reduce((a,b)=>a+Object.keys(b.nodes||{}).length,0);
+      projects[PROJECT_ID].boardCount = Object.keys(state.boards).length;
+      projects[PROJECT_ID].nodeCount = totalNodes;
+      projects[PROJECT_ID].modified = new Date().toISOString();
+      localStorage.setItem('modforge_projects', JSON.stringify(projects));
+    }
+  }catch(e){}
+}
+
+function loadProjectLabel(){
+  try{
+    const projects = JSON.parse(localStorage.getItem('modforge_projects')||'{}');
+    const p = projects[PROJECT_ID];
+    if(p){
+      document.getElementById('project-label').textContent = p.name;
+      document.title = 'ModForge — ' + p.name;
+    }
+  }catch(e){}
+}
+let state = {
+  boards:{}, activeBoardId:null,
+  selectedNodeId:null, selectedEdgeId:null,
+  activeFilterTag:null, codeDrawerOpen:false,
+  loreText:{}, pseudoCode:{}, mcreatorNotes:{}, blockCode:{},
+  changelog:[], // global changelog
+  activeCodeTab:'pseudo',
+};
+let viewX=0,viewY=0,viewScale=1;
+let isPanning=false,panStart={x:0,y:0};
+let isConnecting=false,connectFromNode=null;
+let isDragging=false,dragNode=null,dragOffX=0,dragOffY=0;
+let isResizing=false,resizeNode=null,resizeStartW=0,resizeStartH=0,resizeStartMX=0,resizeStartMY=0;
+let isDraggingGroup=false,dragGroupId=null,dragGroupOffX=0,dragGroupOffY=0;
+let isResizingGroup=false,resizeGroupId=null,rgStartW=0,rgStartH=0,rgStartMX=0,rgStartMY=0;
+let ctxPos={x:0,y:0},ctxTargetNode=null;
+let dragBlock=null;
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+function init(){
+  loadFromStorage();
+  loadProjectLabel();
+  if(Object.keys(state.boards).length===0){
+    newBoard('Main Board'); newBoard('Lore & Story'); newBoard('Items & Crafting');
+  } else {
+    renderBoardTabs();
+    switchBoard(state.activeBoardId||Object.keys(state.boards)[0]);
+  }
+  buildNodeTypePalette(); buildColorSwatches();
+  setupCanvasEvents(); setupPseudoEditor(); setupLoreEditor();
+  setupBlockDnD(); setupPanelResizers(); setupDrawerResize();
+  startAutosave(); renderMinimap(); updateBoardStats();
+  renderChangelog();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOARDS
+// ═══════════════════════════════════════════════════════════════
+function newBoard(name){
+  const id='board_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+  state.boards[id]={id,name:name||'New Board',nodes:{},edges:{},groups:{}};
+  state.loreText[id]=''; state.pseudoCode[id]='';
+  state.mcreatorNotes[id]=''; state.blockCode[id]=[];
+  renderBoardTabs(); switchBoard(id);
+  if(!name) promptRenameBoard(id);
+}
+function switchBoard(id){
+  if(!state.boards[id]) return;
+  state.activeBoardId=id; state.selectedNodeId=null; state.selectedEdgeId=null;
+  renderBoardTabs(); renderAllGroups(); renderAllNodes(); renderAllEdges();
+  updateNodeList(); updateTagCloud(); updatePropsPanel(); resetView();
+  document.getElementById('board-name-input').value=state.boards[id].name;
+  document.getElementById('lore-editor').value=state.loreText[id]||'';
+  syncEditorFromContext();
+  renderBlockCode(); updateBoardStats(); updateLoreStats();
+}
+function deleteBoard(id,e){
+  e&&e.stopPropagation();
+  if(Object.keys(state.boards).length<=1) return;
+  if(!confirm('Delete this board?')) return;
+  delete state.boards[id]; delete state.loreText[id];
+  delete state.pseudoCode[id]; delete state.mcreatorNotes[id]; delete state.blockCode[id];
+  const rem=Object.keys(state.boards); switchBoard(rem[0]);
+}
+function updateBoardName(val){
+  if(!state.activeBoardId) return;
+  state.boards[state.activeBoardId].name=val;
+  renderBoardTabs(); saveToStorage();
+}
+function promptRenameBoard(id){
+  showModal('Name Your Board','Board name:',state.boards[id].name,(v)=>{
+    if(v){state.boards[id].name=v;renderBoardTabs();if(id===state.activeBoardId)document.getElementById('board-name-input').value=v;saveToStorage();}
+  });
+}
+function renderBoardTabs(){
+  document.getElementById('board-tabs').innerHTML=Object.values(state.boards).map(b=>`
+    <div class="board-tab ${b.id===state.activeBoardId?'active':''}" onclick="switchBoard('${b.id}')" ondblclick="promptRenameBoard('${b.id}')">
+      ${escH(b.name)}<span class="tab-close" onclick="deleteBoard('${b.id}',event)">×</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NODES
+// ═══════════════════════════════════════════════════════════════
+function addNode(type,x,y){
+  const board=state.boards[state.activeBoardId];
+  const id='node_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  const t=NODE_TYPES[type]||NODE_TYPES.note;
+  board.nodes[id]={id,type,x:x||200,y:y||200,width:220,height:120,
+    title:t.label+' '+(Object.keys(board.nodes).length+1),
+    content:'',notes:'',color:t.color,tags:[],status:'',collapsed:false,targetBoardId:'',
+    pseudoCode:'',mcreatorNotes:'',blockCode:[]};
+  renderNode(id); updateNodeList(); updateTagCloud(); selectNode(id); updateBoardStats(); saveToStorage();
+  return id;
+}
+function renderNode(id){
+  const board=state.boards[state.activeBoardId];
+  const n=board.nodes[id]; if(!n) return;
+  let el=document.getElementById('node_'+id);
+  const t=NODE_TYPES[n.type]||NODE_TYPES.note;
+  const isNew=!el;
+  if(!el){el=document.createElement('div');el.className='node';el.id='node_'+id;document.getElementById('nodes-container').appendChild(el);}
+  el.style.left=n.x+'px'; el.style.top=n.y+'px'; el.style.width=n.width+'px';
+  if(!n.collapsed) el.style.height=n.height+'px'; else el.style.height='';
+  el.className='node'+(state.selectedNodeId===id?' selected':'')+(n.collapsed?' collapsed':'')+(n.type==='crosslink'?' crosslink-node':'');
+
+  const statusLabels={wip:'WIP',done:'Done',blocked:'Blocked'};
+  const statusBadge=n.status?`<span class="node-status status-${n.status}" title="Status">${statusLabels[n.status]}</span>`:'';
+  const collapseIcon=n.collapsed?'▶':'▼';
+  const crosslinkBody=n.type==='crosslink'?
+    `<div class="crosslink-target" onclick="jumpToCrosslink('${id}')">↗ ${escH(getBoardName(n.targetBoardId)||'(no board set)')}</div>`:'';
+
+  el.innerHTML=`
+    <div class="node-actions">
+      <div class="node-action-btn" onclick="openCodeForNode('${id}')" title="Edit Code">⌨</div>
+      <div class="node-action-btn" onclick="toggleCollapse('${id}')" title="Collapse">${collapseIcon}</div>
+      <div class="node-action-btn" onclick="duplicateNode('${id}')" title="Duplicate">⧉</div>
+      <div class="node-action-btn delete" onclick="deleteNode('${id}')" title="Delete">×</div>
+    </div>
+    <div class="node-header" onmousedown="startDrag(event,'${id}')">
+      <div class="node-color-bar" style="background:${escH(n.color)}"></div>
+      <input class="node-title" value="${escH(n.title)}"
+        onchange="updateNode('${id}','title',this.value)"
+        onclick="event.stopPropagation()">
+      ${statusBadge}
+      <span class="node-type-label" style="color:${escH(n.color)}">${escH(t.label)}</span>
+    </div>
+    ${crosslinkBody}
+    <div class="node-body" onclick="selectNode('${id}')">
+      <textarea class="node-content" placeholder="Description..." oninput="updateNode('${id}','content',this.value)" onclick="event.stopPropagation()">${escH(n.content)}</textarea>
+    </div>
+    ${n.tags.length?`<div class="node-tags">${n.tags.map(t=>`<span class="node-tag">${escH(t)}</span>`).join('')}</div>`:''}
+    <div class="node-footer">
+      <div class="node-port" onmousedown="startConnect(event,'${id}')" title="Drag to connect"></div>
+      <div class="node-port" style="margin-left:auto" onmousedown="startConnect(event,'${id}')" title="Drag to connect"></div>
+    </div>
+    <div class="node-resize" onmousedown="startResize(event,'${id}')"></div>`;
+  if(isNew){
+    el.addEventListener('click',(e)=>{if(!isDragging&&!isResizing)selectNode(id);});
+    el.addEventListener('contextmenu',(e)=>{e.preventDefault();selectNode(id);showCtxMenu(e,id);});
+    el.addEventListener('dblclick',(e)=>{
+      e.stopPropagation();
+      if(e.target.closest('.node-header'))toggleCollapse(id);
+    });
+  }
+}
+function renderAllNodes(){
+  document.getElementById('nodes-container').innerHTML='';
+  const board=state.boards[state.activeBoardId]; if(!board) return;
+  Object.keys(board.nodes).forEach(id=>renderNode(id));
+}
+function updateNode(id,key,val){
+  const board=state.boards[state.activeBoardId]; if(!board.nodes[id]) return;
+  board.nodes[id][key]=val;
+  if(key==='tags'||key==='type'||key==='status') renderNode(id);
+  if(state.selectedNodeId===id) updatePropsPanel();
+  updateNodeList(); updateTagCloud(); saveToStorage();
+}
+function updateSelectedNode(key,val){
+  if(!state.selectedNodeId) return;
+  const n=state.boards[state.activeBoardId].nodes[state.selectedNodeId]; if(!n) return;
+  n[key]=val; renderNode(state.selectedNodeId); renderAllEdges();
+  updateNodeList(); updateTagCloud(); updatePropsPanel(); saveToStorage();
+}
+function selectNode(id){
+  const prev=state.selectedNodeId; state.selectedNodeId=id; state.selectedEdgeId=null;
+  if(prev&&document.getElementById('node_'+prev))document.getElementById('node_'+prev).classList.remove('selected');
+  if(id&&document.getElementById('node_'+id))document.getElementById('node_'+id).classList.add('selected');
+  updatePropsPanel(); updateNodeListSelection(); renderAllEdges();
+  if(state.codeDrawerOpen) syncEditorFromContext();
+}
+function deleteNode(id){
+  const board=state.boards[state.activeBoardId]; delete board.nodes[id];
+  Object.keys(board.edges).forEach(eid=>{const e=board.edges[eid];if(e.from===id||e.to===id)delete board.edges[eid];});
+  const el=document.getElementById('node_'+id); if(el)el.remove();
+  if(state.selectedNodeId===id){state.selectedNodeId=null;updatePropsPanel();}
+  renderAllEdges(); updateNodeList(); updateTagCloud(); updateBoardStats(); saveToStorage();
+}
+function duplicateNode(id){
+  const board=state.boards[state.activeBoardId]; const n=board.nodes[id]; if(!n) return;
+  const newId=addNode(n.type,n.x+30,n.y+30);
+  board.nodes[newId]={...n,id:newId,x:n.x+30,y:n.y+30,tags:[...n.tags]};
+  renderNode(newId); selectNode(newId); saveToStorage();
+}
+function toggleCollapse(id){
+  const n=state.boards[state.activeBoardId].nodes[id]; if(!n) return;
+  n.collapsed=!n.collapsed; renderNode(id); saveToStorage();
+}
+function deleteSelected(){if(state.selectedNodeId)deleteNode(state.selectedNodeId);}
+function duplicateSelected(){if(state.selectedNodeId)duplicateNode(state.selectedNodeId);}
+
+// crosslink
+function getBoardName(id){return id&&state.boards[id]?state.boards[id].name:'';}
+function jumpToCrosslink(nodeId){
+  const n=state.boards[state.activeBoardId].nodes[nodeId]; if(!n||!n.targetBoardId) return;
+  if(state.boards[n.targetBoardId]) switchBoard(n.targetBoardId);
+}
+function populateCrosslinkSelect(){
+  const sel=document.getElementById('prop-crosslink'); if(!sel) return;
+  sel.innerHTML=Object.values(state.boards).map(b=>
+    `<option value="${b.id}">${escH(b.name)}</option>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GROUPS
+// ═══════════════════════════════════════════════════════════════
+function addGroupToBoard(){
+  const cc=document.getElementById('canvas-container');
+  const wx=(cc.offsetWidth/2-viewX)/viewScale-100;
+  const wy=(cc.offsetHeight/2-viewY)/viewScale-60;
+  addGroupAt(wx,wy);
+}
+function addGroupAt(x,y){
+  const board=state.boards[state.activeBoardId];
+  const id='grp_'+Date.now();
+  const ci=Object.keys(board.groups||{}).length%GROUP_COLORS.length;
+  const gc=GROUP_COLORS[ci];
+  if(!board.groups) board.groups={};
+  board.groups[id]={id,x,y,width:280,height:200,label:'Group',colorIndex:ci,borderColor:gc.border,fillColor:gc.fill,labelColor:gc.label};
+  renderGroup(id); saveToStorage();
+}
+function addGroupAtCtx(){addGroupAt(ctxPos.x-140,ctxPos.y-30);hideCtxMenu();}
+function renderGroup(id){
+  const board=state.boards[state.activeBoardId]; if(!board.groups) return;
+  const g=board.groups[id]; if(!g) return;
+  let el=document.getElementById('grp_'+id);
+  if(!el){el=document.createElement('div');el.id='grp_'+id;document.getElementById('groups-container').appendChild(el);}
+  el.className='node-group';
+  el.style.cssText=`left:${g.x}px;top:${g.y}px;width:${g.width}px;height:${g.height}px;border-color:${g.borderColor};background:${g.fillColor};`;
+  el.innerHTML=`
+    <div class="group-label-wrap">
+      <div class="type-dot" style="background:${g.labelColor}"></div>
+      <span class="group-label" style="color:${g.labelColor}" contenteditable="true" onblur="updateGroup('${id}','label',this.textContent)" onfocus="event.stopPropagation()" onclick="event.stopPropagation()">${escH(g.label)}</span>
+    </div>
+    <span class="group-del" onclick="deleteGroup('${id}')">×</span>
+    <div class="group-resize" onmousedown="startGroupResize(event,'${id}')"></div>`;
+  el.style.setProperty('color',g.labelColor);
+  el.onmousedown=(e)=>{if(e.target.classList.contains('node-group')||e.target.classList.contains('group-label-wrap'))startGroupDrag(e,id);};
+}
+function renderAllGroups(){
+  document.getElementById('groups-container').innerHTML='';
+  const board=state.boards[state.activeBoardId]; if(!board||!board.groups) return;
+  Object.keys(board.groups).forEach(id=>renderGroup(id));
+}
+function updateGroup(id,key,val){
+  const board=state.boards[state.activeBoardId]; if(!board.groups||!board.groups[id]) return;
+  board.groups[id][key]=val; saveToStorage();
+}
+function deleteGroup(id){
+  const board=state.boards[state.activeBoardId]; if(!board.groups) return;
+  delete board.groups[id];
+  const el=document.getElementById('grp_'+id); if(el)el.remove();
+  saveToStorage();
+}
+function startGroupDrag(e,id){
+  if(e.button!==0) return; e.stopPropagation();
+  isDraggingGroup=true; dragGroupId=id;
+  const board=state.boards[state.activeBoardId]; const g=board.groups[id];
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  dragGroupOffX=(e.clientX-rect.left)/viewScale-g.x;
+  dragGroupOffY=(e.clientY-rect.top)/viewScale-g.y;
+  document.addEventListener('mousemove',onGroupDragMove);
+  document.addEventListener('mouseup',onGroupDragEnd);
+}
+function onGroupDragMove(e){
+  if(!isDraggingGroup) return;
+  const board=state.boards[state.activeBoardId]; const g=board.groups[dragGroupId];
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  g.x=Math.round(((e.clientX-rect.left)/viewScale-dragGroupOffX)/8)*8;
+  g.y=Math.round(((e.clientY-rect.top)/viewScale-dragGroupOffY)/8)*8;
+  const el=document.getElementById('grp_'+dragGroupId);
+  if(el){el.style.left=g.x+'px';el.style.top=g.y+'px';}
+}
+function onGroupDragEnd(){
+  isDraggingGroup=false; dragGroupId=null;
+  document.removeEventListener('mousemove',onGroupDragMove);
+  document.removeEventListener('mouseup',onGroupDragEnd);
+  saveToStorage();
+}
+function startGroupResize(e,id){
+  e.stopPropagation(); e.preventDefault();
+  isResizingGroup=true; resizeGroupId=id;
+  const board=state.boards[state.activeBoardId]; const g=board.groups[id];
+  rgStartW=g.width; rgStartH=g.height; rgStartMX=e.clientX; rgStartMY=e.clientY;
+  document.addEventListener('mousemove',onGroupResizeMove);
+  document.addEventListener('mouseup',onGroupResizeEnd);
+}
+function onGroupResizeMove(e){
+  if(!isResizingGroup) return;
+  const board=state.boards[state.activeBoardId]; const g=board.groups[resizeGroupId];
+  g.width=Math.max(120,rgStartW+(e.clientX-rgStartMX)/viewScale);
+  g.height=Math.max(80,rgStartH+(e.clientY-rgStartMY)/viewScale);
+  const el=document.getElementById('grp_'+resizeGroupId);
+  if(el){el.style.width=g.width+'px';el.style.height=g.height+'px';}
+}
+function onGroupResizeEnd(){
+  isResizingGroup=false; resizeGroupId=null;
+  document.removeEventListener('mousemove',onGroupResizeMove);
+  document.removeEventListener('mouseup',onGroupResizeEnd);
+  saveToStorage();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRAG / RESIZE NODES
+// ═══════════════════════════════════════════════════════════════
+function startDrag(e,id){
+  if(e.button!==0) return;
+  e.stopPropagation(); selectNode(id);
+  isDragging=false; dragNode=id;
+  const n=state.boards[state.activeBoardId].nodes[id];
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  dragOffX=(e.clientX-rect.left)/viewScale-n.x;
+  dragOffY=(e.clientY-rect.top)/viewScale-n.y;
+  document.addEventListener('mousemove',onDragMove);
+  document.addEventListener('mouseup',onDragEnd);
+}
+function onDragMove(e){
+  if(!dragNode) return; isDragging=true;
+  const n=state.boards[state.activeBoardId].nodes[dragNode];
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  n.x=Math.round(((e.clientX-rect.left)/viewScale-dragOffX)/8)*8;
+  n.y=Math.round(((e.clientY-rect.top)/viewScale-dragOffY)/8)*8;
+  const el=document.getElementById('node_'+dragNode);
+  if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}
+  renderAllEdges(); updateMinimap();
+}
+function onDragEnd(){
+  if(dragNode){saveToStorage();renderMinimap();}
+  dragNode=null; setTimeout(()=>isDragging=false,10);
+  document.removeEventListener('mousemove',onDragMove);
+  document.removeEventListener('mouseup',onDragEnd);
+}
+function startResize(e,id){
+  e.stopPropagation(); e.preventDefault(); isResizing=true; resizeNode=id;
+  const n=state.boards[state.activeBoardId].nodes[id];
+  resizeStartW=n.width; resizeStartH=n.height; resizeStartMX=e.clientX; resizeStartMY=e.clientY;
+  document.addEventListener('mousemove',onResizeMove);
+  document.addEventListener('mouseup',onResizeEnd);
+}
+function onResizeMove(e){
+  if(!resizeNode) return;
+  const n=state.boards[state.activeBoardId].nodes[resizeNode];
+  n.width=Math.max(160,resizeStartW+(e.clientX-resizeStartMX)/viewScale);
+  n.height=Math.max(100,resizeStartH+(e.clientY-resizeStartMY)/viewScale);
+  const el=document.getElementById('node_'+resizeNode);
+  if(el){el.style.width=n.width+'px';el.style.height=n.height+'px';}
+}
+function onResizeEnd(){
+  isResizing=false; resizeNode=null; saveToStorage();
+  document.removeEventListener('mousemove',onResizeMove);
+  document.removeEventListener('mouseup',onResizeEnd);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EDGES
+// ═══════════════════════════════════════════════════════════════
+function startConnect(e,nodeId){
+  e.stopPropagation(); e.preventDefault(); if(e.button!==0) return;
+  isConnecting=true; connectFromNode=nodeId;
+  document.getElementById('canvas-container').classList.add('connecting');
+  document.getElementById('temp-edge-path').style.display='';
+  document.addEventListener('mousemove',onConnectMove);
+  document.addEventListener('mouseup',onConnectEnd);
+}
+function onConnectMove(e){
+  if(!isConnecting) return;
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  const mx=(e.clientX-rect.left-viewX)/viewScale;
+  const my=(e.clientY-rect.top-viewY)/viewScale;
+  const from=getNodeCenter(connectFromNode);
+  document.getElementById('temp-edge-path').setAttribute('d',bezierPath(from.x,from.y,mx,my));
+}
+function onConnectEnd(e){
+  document.getElementById('temp-edge-path').style.display='none';
+  document.getElementById('temp-edge-path').setAttribute('d','');
+  document.getElementById('canvas-container').classList.remove('connecting');
+  if(isConnecting){
+    const target=e.target.closest('.node');
+    if(target&&target.id!=='node_'+connectFromNode){addEdge(connectFromNode,target.id.replace('node_',''));}
+  }
+  isConnecting=false; connectFromNode=null;
+  document.removeEventListener('mousemove',onConnectMove);
+  document.removeEventListener('mouseup',onConnectEnd);
+}
+function addEdge(from,to){
+  const board=state.boards[state.activeBoardId];
+  const existing=Object.values(board.edges).find(e=>(e.from===from&&e.to===to)||(e.from===to&&e.to===from));
+  if(existing) return;
+  const id='edge_'+Date.now();
+  board.edges[id]={id,from,to,label:'',edgeType:''};
+  renderAllEdges(); updateBoardStats(); saveToStorage();
+}
+function renderAllEdges(){
+  const board=state.boards[state.activeBoardId];
+  const g=document.getElementById('edges-group'); g.innerHTML='';
+  if(!board) return;
+  Object.values(board.edges).forEach(edge=>{
+    const fn=board.nodes[edge.from],tn=board.nodes[edge.to];
+    if(!fn||!tn) return;
+    const fc=getNodeCenter(edge.from),tc=getNodeCenter(edge.to);
+    const d=bezierPath(fc.x,fc.y,tc.x,tc.y);
+    const isSel=state.selectedEdgeId===edge.id;
+    const edgeColor=edge.color||(EDGE_COLORS[edge.edgeType]||'#4a5a72');
+    const strokeColor=isSel?'#f5a623':edgeColor;
+    const eid=escH(edge.id);
+    const g2=document.createElementNS('http://www.w3.org/2000/svg','g');
+    // NOTE: do NOT set pointer-events:none on g2 — in SVG it blocks all descendants
+
+    const mx=(fc.x+tc.x)/2, my=(fc.y+tc.y)/2;
+    const labelText=edge.label||(edge.edgeType?edge.edgeType:'');
+
+    const labelEl=labelText?`
+      <rect class="edge-label-rect" x="${mx-labelText.length*3.8-8}" y="${my-10}" width="${labelText.length*7.6+16}" height="20" rx="4"
+        fill="${isSel?'#1e2535':'#161b25'}" stroke="${strokeColor}" stroke-width="1.5" stroke-opacity="0.9"
+        style="pointer-events:all;cursor:pointer"/>
+      <text class="edge-label-txt" x="${mx}" y="${my+3}" text-anchor="middle"
+        style="fill:${strokeColor};font-size:11px;font-family:'Chakra Petch',monospace;font-weight:700;letter-spacing:0.5px;pointer-events:all;cursor:pointer">${escH(labelText)}</text>`:'';
+
+    const flow=edge.flow||'none';
+    const flowFwd=(flow==='forward'||flow==='both')?
+      `<path d="${d}" stroke="${strokeColor}" stroke-width="3.5" fill="none" class="edge-flow-fwd" opacity="1" style="pointer-events:none"/>`:'';
+    const flowRev=(flow==='reverse'||flow==='both')?
+      `<path d="${d}" stroke="${strokeColor}" stroke-width="3.5" fill="none" class="edge-flow-rev" opacity="1" style="pointer-events:none"/>`:'';
+
+    g2.innerHTML=`
+      <path d="${d}" stroke="${strokeColor}" stroke-width="${isSel?2.5:1.8}" fill="none"
+        marker-end="url(#${isSel?'arrow-sel':'arrow'})" style="pointer-events:none"/>
+      ${flowFwd}${flowRev}
+      <path class="edge-hit" d="${d}" stroke="rgba(0,0,0,0)" stroke-width="14" fill="none" style="pointer-events:all;cursor:pointer"/>
+      ${labelEl}`;
+    // Use addEventListener so we can stopPropagation and prevent canvas deselect
+    g.appendChild(g2);
+    const hitPath = g2.querySelector('.edge-hit');
+    if(hitPath) hitPath.addEventListener('click',(ev)=>{ev.stopPropagation();selectEdge(edge.id);});
+    const labelRect = g2.querySelector('.edge-label-rect');
+    const labelTxt  = g2.querySelector('.edge-label-txt');
+    if(labelRect) labelRect.addEventListener('click',(ev)=>{ev.stopPropagation();selectEdge(edge.id);});
+    if(labelTxt)  labelTxt.addEventListener('click',(ev)=>{ev.stopPropagation();selectEdge(edge.id);});
+  });
+}
+function selectEdge(id){
+  state.selectedEdgeId=id; state.selectedNodeId=null;
+  document.querySelectorAll('.node').forEach(el=>el.classList.remove('selected'));
+  renderAllEdges(); updatePropsPanel();
+  switchRightTab('props'); // make sure edge props are visible
+}
+function updateSelectedEdge(key,val){
+  if(!state.selectedEdgeId) return;
+  const e=state.boards[state.activeBoardId].edges[state.selectedEdgeId]; if(!e) return;
+  e[key]=val; 
+  renderAllEdges(); 
+  updatePropsPanel(); // <-- This tells the panel to redraw the button colors!
+  saveToStorage();
+}
+function deleteSelectedEdge(){
+  if(!state.selectedEdgeId) return;
+  delete state.boards[state.activeBoardId].edges[state.selectedEdgeId];
+  state.selectedEdgeId=null; renderAllEdges(); updatePropsPanel(); updateBoardStats(); saveToStorage();
+}
+function clearEdges(){
+  state.boards[state.activeBoardId].edges={};
+  state.selectedEdgeId=null; renderAllEdges(); updateBoardStats(); saveToStorage();
+}
+function bezierPath(x1,y1,x2,y2){
+  const dx=Math.abs(x2-x1)*0.5;
+  return `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
+}
+function getNodeCenter(id){
+  const n=state.boards[state.activeBoardId].nodes[id]; if(!n) return{x:0,y:0};
+  const el=document.getElementById('node_'+id);
+  const h=el?el.offsetHeight:n.height;
+  return{x:n.x+n.width/2, y:n.y+h/2};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CANVAS PAN / ZOOM
+// ═══════════════════════════════════════════════════════════════
+function setupCanvasEvents(){
+  const cc=document.getElementById('canvas-container');
+  cc.addEventListener('mousedown',(e)=>{
+    if(e.button===1||(e.button===0&&!e.target.closest('.node')&&!e.target.closest('.node-group')&&!isConnecting)){
+      if(e.button===1)e.preventDefault();
+      isPanning=true; panStart={x:e.clientX-viewX,y:e.clientY-viewY};
+      cc.classList.add('grabbing');
+    }
+  });
+  document.addEventListener('mousemove',(e)=>{
+    if(isPanning){viewX=e.clientX-panStart.x;viewY=e.clientY-panStart.y;applyView();updateMinimap();}
+    const rect=cc.getBoundingClientRect();
+    const wx=Math.round((e.clientX-rect.left-viewX)/viewScale);
+    const wy=Math.round((e.clientY-rect.top-viewY)/viewScale);
+    document.getElementById('cursor-pos').textContent=`${wx}, ${wy}`;
+  });
+  document.addEventListener('mouseup',()=>{if(isPanning){isPanning=false;cc.classList.remove('grabbing');}});
+  cc.addEventListener('wheel',(e)=>{
+    e.preventDefault();
+    if(e.ctrlKey||e.metaKey){
+      const rect=cc.getBoundingClientRect();
+      const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+      const delta=e.deltaY>0?-0.1:0.1;
+      const ns=Math.max(0.15,Math.min(3,viewScale+delta));
+      viewX=mx-(mx-viewX)*(ns/viewScale); viewY=my-(my-viewY)*(ns/viewScale); viewScale=ns;
+    } else {viewX-=e.deltaX;viewY-=e.deltaY;}
+    applyView(); updateMinimap();
+  },{passive:false});
+  cc.addEventListener('contextmenu',(e)=>{e.preventDefault();if(!e.target.closest('.node'))showCtxMenu(e,null);});
+  cc.addEventListener('dblclick',(e)=>{
+    if(!e.target.closest('.node')&&!e.target.closest('.node-group')){
+      const rect=cc.getBoundingClientRect();
+      addNode('note',(e.clientX-rect.left-viewX)/viewScale-110,(e.clientY-rect.top-viewY)/viewScale-50);
+    }
+  });
+  cc.addEventListener('selectstart',(e)=>{if(!e.target.matches('input,textarea'))e.preventDefault();});
+  cc.addEventListener('mousedown',(e)=>{if(!e.target.matches('input,textarea')&&e.detail>1)e.preventDefault();});
+  cc.addEventListener('click',(e)=>{
+    if(!e.target.closest('.node')&&!isDragging){
+      selectNode(null);
+      state.selectedEdgeId=null;
+      renderAllEdges();
+      updatePropsPanel();
+    }
+  });
+}
+function applyView(){
+  document.getElementById('canvas-world').style.transform=`translate(${viewX}px,${viewY}px) scale(${viewScale})`;
+  document.getElementById('zoom-level').textContent=Math.round(viewScale*100)+'%';
+}
+function zoom(delta){
+  const ns=Math.max(0.15,Math.min(3,viewScale+delta));
+  const cc=document.getElementById('canvas-container');
+  const cx=cc.offsetWidth/2,cy=cc.offsetHeight/2;
+  viewX=cx-(cx-viewX)*(ns/viewScale); viewY=cy-(cy-viewY)*(ns/viewScale); viewScale=ns;
+  applyView(); updateMinimap();
+}
+function resetView(){viewX=60;viewY=60;viewScale=1;applyView();updateMinimap();}
+function fitAllNodes(){
+  const board=state.boards[state.activeBoardId];
+  const nodes=Object.values(board.nodes); if(!nodes.length) return;
+  const minX=Math.min(...nodes.map(n=>n.x)),minY=Math.min(...nodes.map(n=>n.y));
+  const maxX=Math.max(...nodes.map(n=>n.x+n.width)),maxY=Math.max(...nodes.map(n=>n.y+n.height));
+  const cc=document.getElementById('canvas-container');
+  const scale=Math.min(0.9,cc.offsetWidth/(maxX-minX+80),cc.offsetHeight/(maxY-minY+80));
+  viewScale=Math.max(0.2,Math.min(1.5,scale));
+  viewX=cc.offsetWidth/2-(minX+(maxX-minX)/2)*viewScale;
+  viewY=cc.offsetHeight/2-(minY+(maxY-minY)/2)*viewScale;
+  applyView();
+}
+function autoLayout(){
+  const board=state.boards[state.activeBoardId];
+  const nodes=Object.values(board.nodes);
+  const cols=Math.ceil(Math.sqrt(nodes.length));
+  nodes.forEach((n,i)=>{n.x=(i%cols)*260+50;n.y=Math.floor(i/cols)*200+50;});
+  renderAllNodes(); renderAllEdges(); saveToStorage(); fitAllNodes();
+}
+
+// MINIMAP
+function updateMinimap(){renderMinimap();}
+function renderMinimap(){
+  const canvas=document.getElementById('minimap-canvas');
+  const ctx=canvas.getContext('2d');
+  const board=state.boards[state.activeBoardId];
+  canvas.width=140; canvas.height=90;
+  ctx.fillStyle='#10131a'; ctx.fillRect(0,0,140,90);
+  if(!board) return;
+  const nodes=Object.values(board.nodes); if(!nodes.length) return;
+  const minX=Math.min(...nodes.map(n=>n.x)),minY=Math.min(...nodes.map(n=>n.y));
+  const maxX=Math.max(...nodes.map(n=>n.x+n.width)),maxY=Math.max(...nodes.map(n=>n.y+n.height));
+  const scale=Math.min(130/(maxX-minX+100),80/(maxY-minY+100));
+  const ox=(140-(maxX-minX)*scale)/2,oy=(90-(maxY-minY)*scale)/2;
+  Object.values(board.edges).forEach(edge=>{
+    const fn=board.nodes[edge.from],tn=board.nodes[edge.to]; if(!fn||!tn) return;
+    ctx.strokeStyle='#374160'; ctx.lineWidth=1; ctx.beginPath();
+    ctx.moveTo(ox+(fn.x-minX+fn.width/2)*scale,oy+(fn.y-minY+fn.height/2)*scale);
+    ctx.lineTo(ox+(tn.x-minX+tn.width/2)*scale,oy+(tn.y-minY+tn.height/2)*scale);
+    ctx.stroke();
+  });
+  nodes.forEach(n=>{
+    ctx.fillStyle=n.color+'55'; ctx.strokeStyle=n.color; ctx.lineWidth=1;
+    ctx.fillRect(ox+(n.x-minX)*scale,oy+(n.y-minY)*scale,n.width*scale,n.height*scale);
+    ctx.strokeRect(ox+(n.x-minX)*scale,oy+(n.y-minY)*scale,n.width*scale,n.height*scale);
+  });
+  const cc=document.getElementById('canvas-container');
+  ctx.strokeStyle='#f5a623'; ctx.lineWidth=1.5;
+  ctx.strokeRect((-viewX/viewScale-minX)*scale+ox,(-viewY/viewScale-minY)*scale+oy,cc.offsetWidth/viewScale*scale,cc.offsetHeight/viewScale*scale);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROPERTIES PANEL
+// ═══════════════════════════════════════════════════════════════
+function updatePropsPanel(){
+  const noSel=document.getElementById('no-selection');
+  const nodeContent=document.getElementById('props-content');
+  const edgeContent=document.getElementById('edge-props-content');
+  const board=state.boards[state.activeBoardId];
+  const n=state.selectedNodeId&&board.nodes[state.selectedNodeId];
+  const edge=state.selectedEdgeId&&board.edges[state.selectedEdgeId];
+
+  noSel.style.display='none';
+  nodeContent.style.display='none';
+  edgeContent.style.display='none';
+
+  if(n){
+    nodeContent.style.display='flex';
+    document.getElementById('prop-title').value=n.title;
+    document.getElementById('prop-type').value=n.type;
+    document.getElementById('prop-status').value=n.status||'';
+    document.getElementById('prop-notes').value=n.notes||'';
+    // crosslink row
+    const clRow=document.getElementById('crosslink-row');
+    clRow.style.display=n.type==='crosslink'?'flex':'none';
+    if(n.type==='crosslink'){populateCrosslinkSelect();document.getElementById('prop-crosslink').value=n.targetBoardId||'';}
+    // tags
+    document.getElementById('selected-tags').innerHTML=(n.tags||[]).map(t=>`<span class="selected-tag" onclick="removeTagFromSelected('${escH(t)}')">${escH(t)} ×</span>`).join('');
+    // colors
+    document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('selected',s.dataset.color===n.color));
+  } else if(edge){
+    console.log('Panel Updating for edge:', edge); //right at the start of the else if(edge)
+    edgeContent.style.display='flex';
+    document.getElementById('edge-label-input').value=edge.label||'';
+    document.getElementById('edge-type-select').value=edge.edgeType||'';
+    // Highlight active edge color swatch
+    document.querySelectorAll('#edge-color-swatches .color-swatch').forEach(s=>
+      s.classList.toggle('selected', s.dataset.color===edge.color));
+    // Highlight active flow button
+    const flow=edge.flow||'none';
+    ['off','fwd','rev','both'].forEach(k=>{
+      const flowKey={off:'none',fwd:'forward',rev:'reverse',both:'both'}[k];
+      const btn=document.getElementById('flow-'+k+'-btn');
+      if(btn) btn.style.borderColor=flow===flowKey?'var(--amber)':'';
+      if(btn) btn.style.color=flow===flowKey?'var(--amber)':'';
+    });
+  } else {
+    noSel.style.display='flex';
+  }
+}
+function buildColorSwatches(){
+  const html=COLORS.map(c=>`<div class="color-swatch" style="background:${c}" data-color="${c}" onclick="updateSelectedNode('color','${c}')"></div>`).join('');
+  document.getElementById('color-swatches').innerHTML=html;
+  // Edge color swatches (same colors, different onclick)
+  document.getElementById('edge-color-swatches').innerHTML=
+    COLORS.map(c=>`<div class="color-swatch" style="background:${c}" data-color="${c}" onclick="updateSelectedEdge('color','${c}')"></div>`).join('');
+}
+function addTagToSelected(){
+  const input=document.getElementById('tag-input');
+  const tag=input.value.trim().toLowerCase().replace(/\s+/g,'-');
+  if(!tag||!state.selectedNodeId) return;
+  const n=state.boards[state.activeBoardId].nodes[state.selectedNodeId];
+  if(!n.tags.includes(tag))n.tags.push(tag);
+  input.value=''; renderNode(state.selectedNodeId); updatePropsPanel(); updateTagCloud(); saveToStorage();
+}
+function removeTagFromSelected(tag){
+  if(!state.selectedNodeId) return;
+  const n=state.boards[state.activeBoardId].nodes[state.selectedNodeId];
+  n.tags=n.tags.filter(t=>t!==tag);
+  renderNode(state.selectedNodeId); updatePropsPanel(); updateTagCloud(); saveToStorage();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NODE LIST & TAGS
+// ═══════════════════════════════════════════════════════════════
+function updateNodeList(){
+  const board=state.boards[state.activeBoardId]; const list=document.getElementById('node-list');
+  if(!board){list.innerHTML='';return;}
+  let nodes=Object.values(board.nodes);
+  if(state.activeFilterTag) nodes=nodes.filter(n=>n.tags&&n.tags.includes(state.activeFilterTag));
+  list.innerHTML=nodes.map(n=>`
+    <div class="node-list-item ${state.selectedNodeId===n.id?'selected':''}" onclick="selectNodeAndFocus('${n.id}')">
+      <div class="type-dot" style="background:${n.color}"></div>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(n.title)}</span>
+      ${n.status?`<span style="font-size:9px;color:var(--text3)">${n.status}</span>`:''}
+    </div>`).join('');
+}
+function updateNodeListSelection(){updateNodeList();}
+function selectNodeAndFocus(id){
+  selectNode(id);
+  const n=state.boards[state.activeBoardId].nodes[id]; if(!n) return;
+  const cc=document.getElementById('canvas-container');
+  viewX=cc.offsetWidth/2-(n.x+n.width/2)*viewScale;
+  viewY=cc.offsetHeight/2-(n.y+n.height/2)*viewScale;
+  applyView();
+}
+function updateTagCloud(){
+  const board=state.boards[state.activeBoardId]; const tagCounts={};
+  Object.values(board.nodes).forEach(n=>(n.tags||[]).forEach(t=>tagCounts[t]=(tagCounts[t]||0)+1));
+  const div=document.getElementById('tags-container'); const tags=Object.keys(tagCounts);
+  if(!tags.length){div.innerHTML='<span style="font-size:10px;color:var(--text3)">No tags yet</span>';return;}
+  div.innerHTML=tags.map(t=>`<span class="tag-pill ${state.activeFilterTag===t?'active':''}" onclick="filterByTag('${escH(t)}')">${escH(t)} <span style="opacity:0.6">${tagCounts[t]}</span></span>`).join('');
+}
+function filterByTag(tag){
+  state.activeFilterTag=state.activeFilterTag===tag?null:tag;
+  updateTagCloud(); updateNodeList();
+}
+function handleSearch(q){
+  const sec=document.getElementById('search-results-section'),res=document.getElementById('search-results');
+  if(!q.trim()){sec.style.display='none';return;}
+  sec.style.display='block';
+  const board=state.boards[state.activeBoardId]; const ql=q.toLowerCase();
+  const results=Object.values(board.nodes).filter(n=>
+    n.title.toLowerCase().includes(ql)||(n.content||'').toLowerCase().includes(ql)||
+    (n.tags||[]).some(t=>t.includes(ql))||(n.notes||'').toLowerCase().includes(ql));
+  if(!results.length){res.innerHTML='<div style="font-size:11px;color:var(--text3);padding:4px 8px">No results</div>';return;}
+  res.innerHTML=results.map(n=>`
+    <div class="search-result-item" onclick="selectNodeAndFocus('${n.id}')">
+      <div class="type-dot" style="background:${n.color}"></div>
+      <span>${n.title.replace(new RegExp(q,'gi'),m=>`<span class="search-highlight">${m}</span>`)}</span>
+    </div>`).join('');
+}
+function buildNodeTypePalette(){
+  document.getElementById('node-type-list').innerHTML=Object.entries(NODE_TYPES).map(([key,t])=>
+    `<div class="node-type-btn" onclick="addNodeAtCenter('${key}')"><div class="type-dot" style="background:${t.color}"></div><span>${t.label}</span></div>`
+  ).join('');
+}
+function addNodeAtCenter(type){
+  const cc=document.getElementById('canvas-container');
+  addNode(type,(cc.offsetWidth/2-viewX)/viewScale-110,(cc.offsetHeight/2-viewY)/viewScale-55);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHANGELOG
+// ═══════════════════════════════════════════════════════════════
+function toggleClForm(){
+  const f=document.getElementById('cl-form');
+  const visible=f.style.display!=='none';
+  f.style.display=visible?'none':'block';
+  if(!visible){
+    document.getElementById('cl-date').value=new Date().toISOString().split('T')[0];
+    document.getElementById('cl-version').focus();
+  }
+}
+function submitChangelogEntry(){
+  const version=document.getElementById('cl-version').value.trim();
+  const date=document.getElementById('cl-date').value;
+  const cat=document.getElementById('cl-cat').value;
+  const desc=document.getElementById('cl-desc').value.trim();
+  if(!desc) return;
+  const entry={id:'cl_'+Date.now(),version:version||'—',date:date||new Date().toISOString().split('T')[0],category:cat,description:desc};
+  state.changelog.unshift(entry);
+  document.getElementById('cl-version').value='';
+  document.getElementById('cl-desc').value='';
+  toggleClForm(); renderChangelog(); saveToStorage();
+}
+function deleteChangelogEntry(id){
+  state.changelog=state.changelog.filter(e=>e.id!==id);
+  renderChangelog(); saveToStorage();
+}
+function toggleChangelogEntry(id){
+  const el=document.getElementById('clentry_'+id); if(!el) return;
+  el.classList.toggle('open');
+}
+function renderChangelog(){
+  const list=document.getElementById('changelog-list'); if(!list) return;
+  if(!state.changelog.length){list.innerHTML='<div style="padding:16px;text-align:center;color:var(--text3);font-size:11px">No entries yet.<br>Add your first changelog entry!</div>';return;}
+  list.innerHTML=state.changelog.map(e=>`
+    <div class="changelog-entry" id="clentry_${e.id}">
+      <div class="changelog-entry-header" onclick="toggleChangelogEntry('${e.id}')">
+        <span class="cl-version">${escH(e.version)}</span>
+        <span class="cl-date">${escH(e.date)}</span>
+        <span class="cl-cat cl-${e.category}">${escH(e.category)}</span>
+        <div class="changelog-entry-actions">
+          <span class="cl-action del" onclick="event.stopPropagation();deleteChangelogEntry('${e.id}')" title="Delete">×</span>
+        </div>
+        <span class="cl-chevron">▶</span>
+      </div>
+      <div class="changelog-entry-body">${escH(e.description).replace(/\n/g,'<br>')}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CODE DRAWER
+// ═══════════════════════════════════════════════════════════════
+
+// Returns the object currently being edited (a node or the board-level state keys)
+function codeContext(){
+  const board=state.boards[state.activeBoardId];
+  if(state.selectedNodeId && board.nodes[state.selectedNodeId]){
+    return {type:'node', obj:board.nodes[state.selectedNodeId]};
+  }
+  return {type:'board', boardId:state.activeBoardId};
+}
+
+// Load editor contents from the correct source and update the drawer title
+function syncEditorFromContext(){
+  const ctx=codeContext();
+  const ed=document.getElementById('pseudo-editor');
+  const mc=document.getElementById('mcreator-notes');
+  const title=document.getElementById('code-drawer-title');
+
+  if(ctx.type==='node'){
+    const n=ctx.obj;
+    ed.value=n.pseudoCode||'';
+    mc.value=n.mcreatorNotes||'';
+    blocks=n.blockCode||[];
+    title.textContent=`Code — ${n.title}`;
+    title.style.color='var(--amber)';
+  } else {
+    ed.value=state.pseudoCode[ctx.boardId]||'';
+    mc.value=state.mcreatorNotes[ctx.boardId]||'';
+    blocks=state.blockCode[ctx.boardId]||[];
+    const boardName=state.boards[ctx.boardId]?.name||'Board';
+    title.textContent=`Code — ${boardName} (board)`;
+    title.style.color='var(--blue)';
+  }
+  renderBlockCode();
+  // Refresh syntax highlight with new content
+  requestAnimationFrame(()=>SYN.refresh(ed));
+}
+
+// Save editor contents back to the correct source
+function saveEditorToContext(){
+  const ctx=codeContext();
+  const edVal=document.getElementById('pseudo-editor').value;
+  const mcVal=document.getElementById('mcreator-notes').value;
+  if(ctx.type==='node'){
+    ctx.obj.pseudoCode=edVal;
+    ctx.obj.mcreatorNotes=mcVal;
+    ctx.obj.blockCode=blocks;
+  } else {
+    state.pseudoCode[ctx.boardId]=edVal;
+    state.mcreatorNotes[ctx.boardId]=mcVal;
+    state.blockCode[ctx.boardId]=blocks;
+  }
+}
+
+function toggleCodeDrawer(){
+  state.codeDrawerOpen=!state.codeDrawerOpen;
+  document.getElementById('code-drawer').classList.toggle('open',state.codeDrawerOpen);
+  if(state.codeDrawerOpen) syncEditorFromContext();
+}
+function switchCodeTab(tab){
+  state.activeCodeTab=tab;
+  document.querySelectorAll('.code-tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
+  document.querySelectorAll('.code-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+function openCodeForNode(id){
+  selectNode(id);
+  if(!state.codeDrawerOpen) toggleCodeDrawer();
+  else syncEditorFromContext(); // already open, just reload
+  switchCodeTab('pseudo');
+  document.getElementById('pseudo-editor').focus();
+}
+function openCodeForSelected(){if(state.selectedNodeId)openCodeForNode(state.selectedNodeId);}
+// ═══════════════════════════════════════════════════════════════
+// SYNTAX HIGHLIGHTING ENGINE
+// ═══════════════════════════════════════════════════════════════
+const SYN = (function(){
+  const KEYWORDS = new Set([
+    'function','func','if','else','elif','elseif','for','foreach','while','do',
+    'return','break','continue','class','new','let','var','const','true','false',
+    'null','undefined','and','or','not','in','is','of','as','from','import',
+    'export','try','catch','finally','throw','switch','case','default','end',
+    'then','begin','repeat','until','pass','yield','async','await','to','step',
+    'local','global','static','void','type','extends','implements'
+  ]);
+  const MC_TERMS = new Set([
+    'player','block','entity','item','world','event','procedure','trigger',
+    'spawn','give','set','get','check','run','play','send','add','cancel',
+    'damage','heal','kill','teleport','summon','drop','pickup','craft','smelt',
+    'enchant','potion','effect','sound','particle','biome','dimension','chunk',
+    'nbt','tag','score','team','boss','level','xp','hunger','health','armor',
+    'slot','inventory','hotbar','hand','offhand','chest','furnace','crafting',
+    'recipe','loot','advancement','quest','ritual','altar','rune','scroll',
+    'on_interact','on_break','on_craft','on_tick','on_event','on_death',
+    'give_item','set_block','spawn_entity','play_sound','send_msg','add_effect',
+    'run_command','set_var','get_var','check_var',
+  ]);
+
+  function escHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function tokenize(src){
+    // Process character by character building token spans
+    let out = '';
+    let i = 0;
+    const len = src.length;
+
+    while(i < len){
+      const ch = src[i];
+
+      // Line comment //
+      if(ch==='/'&&src[i+1]==='/'){
+        let j=i;
+        while(j<len&&src[j]!=='\n')j++;
+        out+=`<span class="hl-cmt">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Block comment /* */
+      if(ch==='/'&&src[i+1]==='*'){
+        let j=i+2;
+        while(j<len&&!(src[j-1]==='*'&&src[j]=='/'))j++;
+        if(j<len)j++;
+        out+=`<span class="hl-cmt">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Hash comment #
+      if(ch==='#'){
+        let j=i;
+        while(j<len&&src[j]!=='\n')j++;
+        out+=`<span class="hl-cmt">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Double-quoted string
+      if(ch==='"'){
+        let j=i+1;
+        while(j<len&&src[j]!=='"'){if(src[j]==='\\')j++;j++;}
+        if(j<len)j++;
+        out+=`<span class="hl-str">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Single-quoted string
+      if(ch==="'"){
+        let j=i+1;
+        while(j<len&&src[j]!=="'"){if(src[j]==='\\')j++;j++;}
+        if(j<len)j++;
+        out+=`<span class="hl-str">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Backtick string
+      if(ch==='`'){
+        let j=i+1;
+        while(j<len&&src[j]!=='`'){if(src[j]==='\\')j++;j++;}
+        if(j<len)j++;
+        out+=`<span class="hl-str">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // @ decorator / annotation
+      if(ch==='@'){
+        let j=i+1;
+        while(j<len&&/[\w]/.test(src[j]))j++;
+        out+=`<span class="hl-at">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Number (int, float, hex)
+      if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(src[i+1]))){
+        let j=i;
+        if(src[j]==='0'&&(src[j+1]==='x'||src[j+1]==='X')){
+          j+=2; while(j<len&&/[0-9a-fA-F_]/.test(src[j]))j++;
+        } else {
+          while(j<len&&/[0-9_]/.test(src[j]))j++;
+          if(j<len&&src[j]==='.'&&/[0-9]/.test(src[j+1])){j++;while(j<len&&/[0-9_]/.test(src[j]))j++;}
+          if(j<len&&(src[j]==='e'||src[j]==='E')){j++;if(src[j]==='+'||src[j]==='-')j++;while(j<len&&/[0-9]/.test(src[j]))j++;}
+        }
+        out+=`<span class="hl-num">${escHtml(src.slice(i,j))}</span>`;
+        i=j; continue;
+      }
+      // Identifier / keyword
+      if(/[a-zA-Z_]/.test(ch)){
+        let j=i;
+        while(j<len&&/[\w]/.test(src[j]))j++;
+        const word=src.slice(i,j);
+        // check if followed by ( => function call
+        let k=j; while(k<len&&(src[k]===' '||src[k]==='\t'))k++;
+        if(src[k]==='('){
+          out+=`<span class="hl-fn">${escHtml(word)}</span>`;
+        } else if(KEYWORDS.has(word)){
+          out+=`<span class="hl-kw">${escHtml(word)}</span>`;
+        } else if(MC_TERMS.has(word)){
+          out+=`<span class="hl-mc">${escHtml(word)}</span>`;
+        } else {
+          out+=escHtml(word);
+        }
+        i=j; continue;
+      }
+      // Brackets
+      if('()[]{}⟨⟩'.includes(ch)){
+        out+=`<span class="hl-brk">${escHtml(ch)}</span>`;
+        i++; continue;
+      }
+      // Operators (multi-char first)
+      if(i+1<len){
+        const two=src.slice(i,i+2);
+        if(['==','!=','<=','>=','->','=>','+=','-=','*=','/=','//','**','&&','||','::','..'].includes(two)){
+          out+=`<span class="hl-op">${escHtml(two)}</span>`;
+          i+=2; continue;
+        }
+      }
+      if('=<>!+-*/%^&|~:'.includes(ch)){
+        out+=`<span class="hl-op">${escHtml(ch)}</span>`;
+        i++; continue;
+      }
+      // Newline — preserve as-is (important for line wrapping)
+      if(ch==='\n'){out+='\n';i++;continue;}
+      // Everything else
+      out+=escHtml(ch);
+      i++;
+    }
+    // Trailing newline so last line renders correctly in the overlay
+    return out+'\n';
+  }
+
+  function updateGutter(ta){
+    const gutter=document.getElementById('pseudo-gutter');
+    if(!gutter) return;
+    const lines=ta.value.split('\n');
+    const cursorLine=ta.value.slice(0,ta.selectionStart).split('\n').length;
+    const lh=parseFloat(getComputedStyle(ta).lineHeight)||20.4;
+    gutter.innerHTML=lines.map((_,i)=>
+      `<span class="ln${i+1===cursorLine?' active':''}">${i+1}</span>`
+    ).join('');
+    // Sync gutter scroll with textarea
+    gutter.scrollTop=ta.scrollTop;
+  }
+
+  function updateHighlight(ta){
+    const hl=document.getElementById('pseudo-highlight');
+    if(!hl) return;
+    hl.innerHTML=tokenize(ta.value||'');
+    // Sync scroll
+    hl.scrollTop=ta.scrollTop;
+    hl.scrollLeft=ta.scrollLeft;
+  }
+
+  function refresh(ta){
+    updateHighlight(ta);
+    updateGutter(ta);
+  }
+
+  return {refresh, tokenize};
+})();
+
+function setupPseudoEditor(){
+  const ed=document.getElementById('pseudo-editor');
+
+  const onInput=()=>{
+    saveEditorToContext();
+    SYN.refresh(ed);
+    saveToStorage();
+  };
+  ed.addEventListener('input', onInput);
+  ed.addEventListener('scroll',()=>{
+    const hl=document.getElementById('pseudo-highlight');
+    const gt=document.getElementById('pseudo-gutter');
+    if(hl){hl.scrollTop=ed.scrollTop;hl.scrollLeft=ed.scrollLeft;}
+    if(gt)gt.scrollTop=ed.scrollTop;
+  });
+  // Update active line highlight on cursor move
+  ed.addEventListener('keyup', ()=>SYN.refresh(ed));
+  ed.addEventListener('click', ()=>SYN.refresh(ed));
+  ed.addEventListener('mouseup',()=>SYN.refresh(ed));
+
+  ed.addEventListener('keydown',(e)=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=ed.selectionStart, end=ed.selectionEnd;
+      if(s===end){
+        // simple indent
+        ed.value=ed.value.slice(0,s)+'  '+ed.value.slice(end);
+        ed.selectionStart=ed.selectionEnd=s+2;
+      } else {
+        // indent selected lines
+        const lines=ed.value.split('\n');
+        let charCount=0, startLine=-1, endLine=-1;
+        for(let i=0;i<lines.length;i++){
+          if(charCount<=s&&startLine===-1)startLine=i;
+          if(charCount<=end)endLine=i;
+          charCount+=lines[i].length+1;
+        }
+        if(e.shiftKey){
+          for(let i=startLine;i<=endLine;i++){if(lines[i].startsWith('  '))lines[i]=lines[i].slice(2);}
+        } else {
+          for(let i=startLine;i<=endLine;i++)lines[i]='  '+lines[i];
+        }
+        ed.value=lines.join('\n');
+      }
+      saveEditorToContext(); SYN.refresh(ed); saveToStorage();
+    }
+    // Auto-close brackets
+    const PAIRS={'(':')','{':'}','[':']'};
+    if(PAIRS[e.key]){
+      e.preventDefault();
+      const s=ed.selectionStart;
+      ed.value=ed.value.slice(0,s)+e.key+PAIRS[e.key]+ed.value.slice(ed.selectionEnd);
+      ed.selectionStart=ed.selectionEnd=s+1;
+      saveEditorToContext(); SYN.refresh(ed); saveToStorage();
+    }
+  });
+  SYN.refresh(ed);
+}
+document.getElementById('mcreator-notes').addEventListener('input',function(){saveEditorToContext();saveToStorage();});
+
+// ═══════════════════════════════════════════════════════════════
+// LORE
+// ═══════════════════════════════════════════════════════════════
+function setupLoreEditor(){
+  const ed=document.getElementById('lore-editor');
+  ed.addEventListener('input',()=>{state.loreText[state.activeBoardId]=ed.value;saveToStorage();updateLoreStats();});
+}
+function updateLoreStats(){
+  const text=document.getElementById('lore-editor').value;
+  const words=text.trim()?text.trim().split(/\s+/).length:0;
+  document.getElementById('lore-stats').textContent=`Words: ${words} · Chars: ${text.length}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BLOCK CODE
+// ═══════════════════════════════════════════════════════════════
+const BLOCK_DEFS={
+  on_event:{label:'On Event',color:'#1d4ed8',template:'On Event: [event_name]'},
+  on_tick:{label:'On Tick',color:'#1e40af',template:'On Every Tick'},
+  on_interact:{label:'On Interact',color:'#1d4ed8',template:'On Interact: [block/entity]'},
+  on_break:{label:'On Break',color:'#1d4ed8',template:'On Block Break: [block]'},
+  on_craft:{label:'On Craft',color:'#1d4ed8',template:'On Craft: [item]'},
+  if:{label:'If',color:'#7c3aed',template:'If [condition]:'},
+  else:{label:'Else',color:'#6d28d9',template:'Else:'},
+  for_loop:{label:'For Loop',color:'#7c3aed',template:'For each [target] in [collection]:'},
+  while:{label:'While',color:'#7c3aed',template:'While [condition]:'},
+  give_item:{label:'Give Item',color:'#065f46',template:'Give [player] [count]x [item]'},
+  set_block:{label:'Set Block',color:'#065f46',template:'Set Block at [x,y,z] to [block]'},
+  spawn_entity:{label:'Spawn Entity',color:'#065f46',template:'Spawn [entity] at [location]'},
+  play_sound:{label:'Play Sound',color:'#065f46',template:'Play sound [sound] at [location]'},
+  send_msg:{label:'Send Message',color:'#065f46',template:'Send "[message]" to [player]'},
+  add_effect:{label:'Add Effect',color:'#065f46',template:'Add [effect] level [n] for [duration]s'},
+  run_command:{label:'Run Command',color:'#14532d',template:'Run command: [command]'},
+  set_var:{label:'Set Variable',color:'#92400e',template:'Set [variable] = [value]'},
+  get_var:{label:'Get Variable',color:'#78350f',template:'Get [variable]'},
+  check_var:{label:'Check Variable',color:'#92400e',template:'Check [variable] == [value]'},
+  return:{label:'Return',color:'#9f1239',template:'Return [value]'},
+  cancel:{label:'Cancel Event',color:'#881337',template:'Cancel Event'},
+};
+let blocks=[];
+function setupBlockDnD(){
+  document.querySelectorAll('.palette-block').forEach(el=>{
+    el.addEventListener('dragstart',(e)=>{dragBlock=el.dataset.block;e.dataTransfer.effectAllowed='copy';});
+  });
+}
+function blockDragOver(e){e.preventDefault();e.dataTransfer.dropEffect='copy';e.currentTarget.classList.add('over');}
+function blockDrop(e,insertIdx){
+  e.preventDefault(); e.currentTarget.classList.remove('over');
+  if(!dragBlock) return;
+  const def=BLOCK_DEFS[dragBlock]; if(!def) return;
+  const block={id:'blk_'+Date.now(),type:dragBlock,value:def.template,indent:0};
+  if(insertIdx===-1) blocks.push(block); else blocks.splice(insertIdx+1,0,block);
+  dragBlock=null; saveEditorToContext(); renderBlockCode(); saveToStorage();
+}
+function renderBlockCode(){
+  const ctx=codeContext();
+  if(ctx.type==='node') blocks=ctx.obj.blockCode||[];
+  else blocks=state.blockCode[ctx.boardId]||[];
+  const list=document.getElementById('block-list');
+  list.innerHTML=blocks.map((b,i)=>{
+    const def=BLOCK_DEFS[b.type]||{};
+    return `<div>
+      <div class="workspace-block" style="background:${def.color||'#333'};margin-left:${(b.indent||0)*20}px">
+        <span style="opacity:0.7;margin-right:4px">≡</span>
+        <input class="block-input" value="${escH(b.value)}" onchange="updateBlock(${i},this.value)" style="width:${Math.max(100,b.value.length*7)}px">
+        <span class="block-del" onclick="removeBlock(${i})" style="margin-left:auto;opacity:0.6;cursor:pointer;font-size:12px;padding:0 4px">×</span>
+        <button onclick="indentBlock(${i},-1)" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;font-size:12px;padding:0 3px">←</button>
+        <button onclick="indentBlock(${i},1)" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;font-size:12px;padding:0 3px">→</button>
+      </div>
+      <div class="drop-zone" ondragover="blockDragOver(event)" ondrop="blockDrop(event,${i})" ondragleave="this.classList.remove('over')"></div>
+    </div>`;
+  }).join('');
+}
+function updateBlock(i,val){blocks[i].value=val;saveEditorToContext();saveToStorage();}
+function removeBlock(i){blocks.splice(i,1);saveEditorToContext();renderBlockCode();saveToStorage();}
+function indentBlock(i,delta){blocks[i].indent=Math.max(0,Math.min(3,(blocks[i].indent||0)+delta));saveEditorToContext();renderBlockCode();saveToStorage();}
+function clearBlocks(){blocks=[];saveEditorToContext();renderBlockCode();saveToStorage();}
+function exportBlocksAsPseudo(){
+  const pseudo=blocks.map(b=>'  '.repeat(b.indent||0)+b.value).join('\n');
+  const ed=document.getElementById('pseudo-editor');
+  ed.value+=(ed.value?'\n\n':'')+`// --- BLOCK BUILDER EXPORT ---\n${pseudo}`;
+  saveEditorToContext(); switchCodeTab('pseudo'); saveToStorage();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RIGHT TABS
+// ═══════════════════════════════════════════════════════════════
+function switchRightTab(tab){
+  document.querySelectorAll('.right-tab').forEach(el=>el.classList.toggle('active',el.dataset.rtab===tab));
+  document.querySelectorAll('.right-tab-content').forEach(el=>el.classList.toggle('active',el.id==='rtab-'+tab));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOARD STATS
+// ═══════════════════════════════════════════════════════════════
+function updateBoardStats(){
+  const board=state.boards[state.activeBoardId]; if(!board) return;
+  const nodes=Object.values(board.nodes),edges=Object.values(board.edges);
+  const tc={};nodes.forEach(n=>tc[n.type]=(tc[n.type]||0)+1);
+  document.getElementById('node-count').textContent=nodes.length;
+  document.getElementById('edge-count').textContent=edges.length;
+  document.getElementById('board-stats').innerHTML=
+    `Nodes: ${nodes.length}<br>Connections: ${edges.length}<br>`+
+    Object.entries(tc).map(([t,c])=>`${NODE_TYPES[t]?.label||t}: ${c}`).join('<br>');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONTEXT MENU
+// ═══════════════════════════════════════════════════════════════
+function showCtxMenu(e,nodeId){
+  ctxTargetNode=nodeId;
+  const menu=document.getElementById('ctx-menu');
+  ['ctx-edit','ctx-code','ctx-collapse','ctx-dup','ctx-sep2','ctx-del'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display=nodeId?'':'none';
+  });
+  menu.style.display='block';
+  menu.style.left=Math.min(e.clientX,window.innerWidth-180)+'px';
+  menu.style.top=Math.min(e.clientY,window.innerHeight-220)+'px';
+  const rect=document.getElementById('canvas-container').getBoundingClientRect();
+  ctxPos.x=(e.clientX-rect.left-viewX)/viewScale;
+  ctxPos.y=(e.clientY-rect.top-viewY)/viewScale;
+  setTimeout(()=>document.addEventListener('click',hideCtxMenu,{once:true}),10);
+}
+function hideCtxMenu(){document.getElementById('ctx-menu').style.display='none';}
+function ctxAddNode(){addNode('note',ctxPos.x-110,ctxPos.y-50);hideCtxMenu();}
+function ctxEditNode(){if(ctxTargetNode){selectNode(ctxTargetNode);switchRightTab('props');}hideCtxMenu();}
+function ctxOpenCode(){if(ctxTargetNode)openCodeForNode(ctxTargetNode);hideCtxMenu();}
+function ctxToggleCollapse(){if(ctxTargetNode)toggleCollapse(ctxTargetNode);hideCtxMenu();}
+function ctxDuplicate(){if(ctxTargetNode)duplicateNode(ctxTargetNode);hideCtxMenu();}
+function ctxDelete(){if(ctxTargetNode)deleteNode(ctxTargetNode);hideCtxMenu();}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPORT TO MARKDOWN
+// ═══════════════════════════════════════════════════════════════
+function exportMarkdown(){
+  const board=state.boards[state.activeBoardId]; if(!board) return;
+  const lines=[];
+  lines.push(`# ${board.name}`);
+  lines.push(`> Exported from ModForge — ${new Date().toLocaleDateString()}\n`);
+
+  // Group by type
+  const byType={};
+  Object.values(board.nodes).forEach(n=>{if(!byType[n.type])byType[n.type]=[];byType[n.type].push(n);});
+  Object.entries(byType).forEach(([type,nodes])=>{
+    lines.push(`## ${NODE_TYPES[type]?.label||type}`);
+    nodes.forEach(n=>{
+      lines.push(`### ${n.title}${n.status?' _('+n.status+')_':''}`);
+      if(n.content) lines.push(n.content);
+      if(n.tags&&n.tags.length) lines.push(`\n**Tags:** ${n.tags.map(t=>'`'+t+'`').join(' ')}`);
+      if(n.notes) lines.push(`\n**Notes:** ${n.notes}`);
+      lines.push('');
+    });
+  });
+
+  // Edges
+  const edges=Object.values(board.edges);
+  if(edges.length){
+    lines.push('## Connections');
+    edges.forEach(e=>{
+      const fn=board.nodes[e.from],tn=board.nodes[e.to];
+      if(!fn||!tn) return;
+      const label=e.label||(e.edgeType?`[${e.edgeType}]`:'→');
+      lines.push(`- **${fn.title}** ${label} **${tn.title}`);
+    });
+    lines.push('');
+  }
+
+  // Lore
+  const lore=state.loreText[state.activeBoardId];
+  if(lore&&lore.trim()){lines.push('## Lore & Story\n');lines.push(lore);}
+
+  // Changelog
+  if(state.changelog.length){
+    lines.push('\n## Changelog');
+    state.changelog.forEach(e=>{
+      lines.push(`\n### ${e.version} — ${e.date} [${e.category}]`);
+      lines.push(e.description);
+    });
+  }
+
+  const blob=new Blob([lines.join('\n')],{type:'text/markdown'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=board.name.replace(/\s+/g,'_')+'.md';a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════════════════════════
+function saveToStorage(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      boards:state.boards,loreText:state.loreText,pseudoCode:state.pseudoCode,
+      mcreatorNotes:state.mcreatorNotes,blockCode:state.blockCode,
+      changelog:state.changelog,activeBoardId:state.activeBoardId,
+    }));
+    document.getElementById('storage-info').textContent='Saved — '+new Date().toLocaleTimeString();
+    document.getElementById('status-text').textContent='Saved';
+    updateProjectMeta();
+  }catch(e){document.getElementById('storage-info').textContent='Save failed!';}
+}
+function loadFromStorage(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return;
+    const data=JSON.parse(raw);
+    state.boards=data.boards||{}; state.loreText=data.loreText||{};
+    state.pseudoCode=data.pseudoCode||{}; state.mcreatorNotes=data.mcreatorNotes||{};
+    state.blockCode=data.blockCode||{}; state.changelog=data.changelog||[];
+    state.activeBoardId=data.activeBoardId;
+    // migrate: ensure groups and per-node code fields exist
+    Object.values(state.boards).forEach(b=>{
+      if(!b.groups)b.groups={};
+      Object.values(b.nodes||{}).forEach(n=>{
+        if(n.pseudoCode===undefined)n.pseudoCode='';
+        if(n.mcreatorNotes===undefined)n.mcreatorNotes='';
+        if(n.blockCode===undefined)n.blockCode=[];
+      });
+    });
+  }catch(e){console.error('Load error',e);}
+}
+function startAutosave(){setInterval(saveToStorage,30000);}
+function exportProject(){
+  const blob=new Blob([JSON.stringify({version:3,exported:new Date().toISOString(),boards:state.boards,loreText:state.loreText,pseudoCode:state.pseudoCode,mcreatorNotes:state.mcreatorNotes,blockCode:state.blockCode,changelog:state.changelog},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='modforge_project.json';a.click();URL.revokeObjectURL(url);
+}
+function importProject(){document.getElementById('import-file').click();}
+function handleImport(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      state.boards=data.boards||{}; state.loreText=data.loreText||{};
+      state.pseudoCode=data.pseudoCode||{}; state.mcreatorNotes=data.mcreatorNotes||{};
+      state.blockCode=data.blockCode||{}; state.changelog=data.changelog||[];
+      Object.values(state.boards).forEach(b=>{if(!b.groups)b.groups={};});
+      const firstId=Object.keys(state.boards)[0];
+      renderBoardTabs(); switchBoard(firstId); renderChangelog(); saveToStorage();
+    }catch(err){alert('Invalid project file.');}
+  };
+  reader.readAsText(file); input.value='';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PANEL RESIZERS + DRAWER
+// ═══════════════════════════════════════════════════════════════
+function setupPanelResizers(){
+  function makeResizer(handleId,side){
+    const handle=document.getElementById(handleId); if(!handle) return;
+    let resizing=false,startX=0,startW=0;
+    handle.addEventListener('mousedown',(e)=>{
+      resizing=true; startX=e.clientX;
+      startW=parseInt(getComputedStyle(document.documentElement).getPropertyValue(side==='left'?'--left-w':'--right-w'));
+      handle.classList.add('dragging'); document.body.style.cursor='ew-resize'; document.body.style.userSelect='none'; e.preventDefault();
+    });
+    document.addEventListener('mousemove',(e)=>{
+      if(!resizing) return;
+      const delta=e.clientX-startX;
+      const newW=side==='left'?Math.max(160,Math.min(500,startW+delta)):Math.max(200,Math.min(500,startW-delta));
+      document.documentElement.style.setProperty(side==='left'?'--left-w':'--right-w',newW+'px');
+    });
+    document.addEventListener('mouseup',()=>{if(!resizing)return;resizing=false;handle.classList.remove('dragging');document.body.style.cursor='';document.body.style.userSelect='';});
+  }
+  makeResizer('left-resize','left'); makeResizer('right-resize','right');
+}
+function setupDrawerResize(){
+  const handle=document.getElementById('drawer-resize-handle');
+  const drawer=document.getElementById('code-drawer');
+  const cc=document.getElementById('center-panel');
+  let resizing=false,startY=0,startH=0;
+  handle.addEventListener('mousedown',(e)=>{resizing=true;startY=e.clientY;startH=drawer.offsetHeight;handle.classList.add('dragging');document.body.style.cursor='ns-resize';document.body.style.userSelect='none';e.preventDefault();});
+  document.addEventListener('mousemove',(e)=>{if(!resizing)return;const newH=Math.max(120,Math.min(cc.offsetHeight-80,startH+(startY-e.clientY)));drawer.style.height=newH+'px';});
+  document.addEventListener('mouseup',()=>{if(!resizing)return;resizing=false;handle.classList.remove('dragging');document.body.style.cursor='';document.body.style.userSelect='';});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MISC
+// ═══════════════════════════════════════════════════════════════
+function clearBoard(){
+  if(!confirm('Clear all nodes, edges and groups?')) return;
+  const board=state.boards[state.activeBoardId];
+  board.nodes={}; board.edges={}; board.groups={};
+  renderAllGroups(); renderAllNodes(); renderAllEdges();
+  updateNodeList(); updateTagCloud(); updateBoardStats(); saveToStorage();
+}
+function showModal(title,label,defaultVal,callback){
+  const overlay=document.createElement('div'); overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal"><h3>${escH(title)}</h3><div style="font-size:12px;color:var(--text2);margin-bottom:8px">${escH(label)}</div><input class="modal-input" id="modal-input" value="${escH(defaultVal||'')}"><div class="modal-btns"><button class="btn" onclick="this.closest('.modal-overlay').remove()">Cancel</button><button class="btn primary" id="modal-ok">OK</button></div></div>`;
+  document.body.appendChild(overlay);
+  const input=document.getElementById('modal-input'); input.select();
+  document.getElementById('modal-ok').onclick=()=>{const v=input.value;overlay.remove();callback(v);};
+  input.addEventListener('keydown',(e)=>{if(e.key==='Enter'){const v=input.value;overlay.remove();callback(v);}if(e.key==='Escape')overlay.remove();});
+}
+function escH(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// KEYBOARD
+document.addEventListener('keydown',(e)=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  if(e.key==='Delete'||e.key==='Backspace'){
+    if(state.selectedNodeId) deleteSelected();
+    else if(state.selectedEdgeId) deleteSelectedEdge();
+  }
+  if(e.key==='Escape'){selectNode(null);state.selectedEdgeId=null;renderAllEdges();}
+  if(e.key==='d'&&!e.ctrlKey){if(state.selectedNodeId)duplicateSelected();}
+  if(e.ctrlKey&&e.key==='s'){e.preventDefault();saveToStorage();}
+  if(e.ctrlKey&&e.key==='e'){e.preventDefault();toggleCodeDrawer();}
+  if(e.key==='+'||e.key==='=')zoom(0.1);
+  if(e.key==='-')zoom(-0.1);
+  if(e.key==='f'||e.key==='F')fitAllNodes();
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Getting Started with ModForge</title>
+<meta name="description" content="Step-by-step guide to planning your first Minecraft mod with ModForge. Learn to create projects, add nodes, connect systems, and export your plan.">
+<meta name="keywords" content="modforge getting started, how to use modforge, minecraft mod planning tutorial, first minecraft mod plan">
+<link rel="canonical" href="https://modforge.playcode.io/getting-started">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--bg4:#1e2535;--border:#2a3347;--border2:#374160;--amber:#f5a623;--amber-dim:rgba(245,166,35,0.1);--text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;--green:#4ade80;--blue:#60a5fa;--purple:#c084fc;--teal:#2dd4bf;--font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:24px;}
+.nav-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;}
+.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:4px;transition:color 0.15s;}
+.nav-link:hover{color:var(--text);}.nav-link.active{color:var(--amber);}
+.nav-links{display:flex;gap:4px;flex:1;}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;}
+
+.hero-strip{background:var(--bg2);border-bottom:1px solid var(--border);padding:48px 48px 40px;text-align:center;}
+.page-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 14px;border:1px solid rgba(74,222,128,0.4);border-radius:20px;background:rgba(74,222,128,0.08);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:16px;}
+.hero-strip h1{font-size:clamp(24px,4vw,42px);font-weight:700;letter-spacing:-0.5px;margin-bottom:12px;}
+.hero-strip p{font-size:13px;color:var(--text2);font-family:var(--font-mono);max-width:520px;margin:0 auto;line-height:1.7;}
+
+.content-wrap{max-width:780px;margin:0 auto;padding:56px 32px;flex:1;}
+
+/* STEP */
+.step{display:flex;gap:24px;margin-bottom:56px;}
+.step-num-col{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:0;}
+.step-circle{width:44px;height:44px;border-radius:50%;border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;font-family:var(--font-mono);color:var(--amber);background:var(--amber-dim);flex-shrink:0;}
+.step-line{width:2px;flex:1;background:var(--border);margin-top:8px;min-height:40px;}
+.step-body{flex:1;padding-top:6px;}
+.step-title{font-size:18px;font-weight:700;letter-spacing:0.5px;margin-bottom:8px;color:var(--text);}
+.step-sub{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.7;margin-bottom:16px;}
+.step-detail{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 18px;}
+.step-detail ul{padding-left:18px;}
+.step-detail li{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:2px;}
+.step-detail li::marker{color:var(--amber);}
+.step-detail p{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.7;}
+kbd{display:inline-block;padding:2px 7px;background:var(--bg3);border:1px solid var(--border2);border-radius:3px;font-family:var(--font-mono);font-size:10px;color:var(--amber);}
+code{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:1px 6px;font-family:var(--font-mono);font-size:11px;color:var(--teal);}
+.tip{background:var(--amber-dim);border:1px solid rgba(245,166,35,0.3);border-radius:6px;padding:12px 14px;margin-top:12px;font-size:11px;font-family:var(--font-mono);color:var(--text2);line-height:1.6;display:flex;gap:8px;}
+.tip-icon{flex-shrink:0;}
+
+.next-steps{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:28px;margin-top:48px;}
+.next-steps h2{font-size:16px;font-weight:700;letter-spacing:1px;color:var(--amber);margin-bottom:16px;}
+.next-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.next-card{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:14px;text-decoration:none;transition:all 0.15s;display:block;}
+.next-card:hover{border-color:var(--amber);background:var(--amber-dim);}
+.next-card-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.next-card-desc{font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.4;}
+
+footer{border-top:1px solid var(--border);padding:24px 32px;display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.footer-links{display:flex;gap:16px;}.footer-links a{color:var(--text3);text-decoration:none;}.footer-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link active" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="changelog.html">Changelog</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App</a>
+</nav>
+
+<div class="hero-strip">
+  <div class="page-badge">✓ Beginner Friendly</div>
+  <h1>Your first mod plan<br>in 10 minutes</h1>
+  <p>Follow these steps to go from a blank canvas to a structured, visual plan for your first Minecraft mod.</p>
+</div>
+
+<div class="content-wrap">
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">1</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Create a Project</div>
+      <div class="step-sub">On the Projects page, click <strong>+ New Project</strong>. Give your mod a name — this is just for your reference, it doesn't have to be the final mod name. Pick an accent colour and an icon that feels right.</div>
+      <div class="step-detail">
+        <ul>
+          <li>The project opens automatically in the editor after creation</li>
+          <li>You can rename or change the details any time from the ⋯ menu on the project card</li>
+          <li>All data saves locally — no account needed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">2</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Set Up Your Boards</div>
+      <div class="step-sub">Three starter boards are created for you. Rename them to match your mod's structure — for example: <em>Mechanics</em>, <em>Items &amp; Crafting</em>, <em>Lore &amp; World</em>. Add more boards from the <strong>+</strong> button in the tab bar.</div>
+      <div class="step-detail">
+        <ul>
+          <li>Double-click a tab to rename it</li>
+          <li>Keep each board focused on one area of your mod</li>
+          <li>Use Board Link nodes to cross-reference between boards</li>
+        </ul>
+        <div class="tip"><span class="tip-icon">💡</span>Don't overthink the board structure at the start — you can always add, rename, or reorganise boards later.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">3</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Add Your First Nodes</div>
+      <div class="step-sub">Click a node type in the left panel to add it to the canvas, or double-click anywhere on the canvas. Start with the most central mechanic of your mod — the core thing that makes it unique.</div>
+      <div class="step-detail">
+        <ul>
+          <li>Give each node a descriptive title and a short description</li>
+          <li>Use <strong>Mechanic</strong> nodes for gameplay systems, <strong>Item</strong> for custom items, <strong>Entity</strong> for mobs</li>
+          <li>Use <strong>TODO</strong> nodes for things you haven't designed yet</li>
+          <li>Don't try to add everything at once — start with 5–10 nodes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">4</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Connect Your Systems</div>
+      <div class="step-sub">Drag from the small circle port at the bottom of one node to another node. This creates a connection. Then select it and choose a type — <em>Triggers</em>, <em>Requires</em>, <em>Drops</em>, etc.</div>
+      <div class="step-detail">
+        <ul>
+          <li>Connections show how your systems relate to each other</li>
+          <li>Add a label to clarify what the connection means</li>
+          <li>Enable <strong>Flow Direction</strong> to show the direction of the relationship with animated dots</li>
+          <li>You can delete a connection by selecting it and pressing <kbd>Delete</kbd></li>
+        </ul>
+        <div class="tip"><span class="tip-icon">💡</span>Ask yourself: "What does this mechanic need to exist? What does it enable?" Then draw those connections.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">5</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Sketch Your Logic</div>
+      <div class="step-sub">Select a node and click <strong>⌨</strong> in its toolbar, or press <kbd>Ctrl</kbd>+<kbd>E</kbd>. The code drawer opens with a pseudocode editor. Write out the logic for that mechanic in plain language — not real code, just your thinking.</div>
+      <div class="step-detail">
+        <p>Example pseudocode for a ritual mechanic:</p>
+        <br>
+        <pre style="font-size:11px;color:var(--teal);font-family:var(--font-mono);line-height:1.6;overflow-x:auto">on_interact(altar, player):
+  if player has rune_stone in hand:
+    if altar.charges >= 3:
+      trigger ritual_complete()
+      give_item(player, bound_item)
+    else:
+      altar.charges += 1
+      play_sound(chime)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num-col"><div class="step-circle">6</div><div class="step-line"></div></div>
+    <div class="step-body">
+      <div class="step-title">Export &amp; Start Building</div>
+      <div class="step-sub">When your plan feels solid, export it. Use <strong>↓ Markdown</strong> to get a readable document you can put in your GitHub wiki or share with collaborators. Use <strong>↓ Export</strong> to save a JSON backup.</div>
+      <div class="step-detail">
+        <ul>
+          <li>Keep the ModForge project open as you code — refer back to it often</li>
+          <li>Update nodes as your design changes — <strong>Done</strong> status for finished mechanics, <strong>WIP</strong> for in-progress</li>
+          <li>Your plan will drift from reality — that's fine, just keep it roughly up to date</li>
+        </ul>
+        <div class="tip"><span class="tip-icon">🎯</span>A mod plan doesn't need to be complete before you start coding. Even mapping out the first 20% gives you enormous clarity.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="next-steps">
+    <h2>What's next?</h2>
+    <div class="next-grid">
+      <a class="next-card" href="wiki.html">
+        <div class="next-card-title">📖 Full Wiki</div>
+        <div class="next-card-desc">Every feature documented in detail.</div>
+      </a>
+      <a class="next-card" href="guide-plan.html">
+        <div class="next-card-title">📋 How to Plan a Mod</div>
+        <div class="next-card-desc">A structured framework for mod design.</div>
+      </a>
+      <a class="next-card" href="guide-ideas.html">
+        <div class="next-card-title">💡 Mod Idea Generator</div>
+        <div class="next-card-desc">Stuck for ideas? Start here.</div>
+      </a>
+      <a class="next-card" href="index.html">
+        <div class="next-card-title">🚀 Open the App</div>
+        <div class="next-card-desc">Start planning your mod now.</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>ModForge — Getting Started</span>
+  <div class="footer-links">
+    <a href="wiki.html">Wiki</a><a href="guide-plan.html">Guides</a><a href="about.html">About</a>
+  </div>
+</footer>
+</body>
+</html>

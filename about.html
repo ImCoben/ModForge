@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About ModForge</title>
+<meta name="description" content="Learn about ModForge — why it was built, who it's for, and what makes it different from other planning tools for Minecraft modders.">
+<meta name="keywords" content="about modforge, minecraft mod planning tool, modforge story, modding tools, minecraft development">
+<link rel="canonical" href="https://modforge.playcode.io/about">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--border:#2a3347;--border2:#374160;--amber:#f5a623;--amber-dim:rgba(245,166,35,0.1);--text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;--green:#4ade80;--blue:#60a5fa;--purple:#c084fc;--font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:24px;}
+.nav-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;}.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:4px;transition:color 0.15s;}.nav-link:hover{color:var(--text);}.nav-link.active{color:var(--amber);}
+.nav-links{display:flex;gap:4px;flex:1;}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;text-decoration:none;}
+
+.hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:64px 48px;text-align:center;}
+.hero h1{font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-0.5px;margin-bottom:14px;}
+.hero h1 em{font-style:normal;color:var(--amber);}
+.hero p{font-size:13px;color:var(--text2);font-family:var(--font-mono);max-width:540px;margin:0 auto;line-height:1.7;}
+
+.content-wrap{max-width:760px;margin:0 auto;padding:56px 32px;flex:1;}
+.content-wrap h2{font-size:20px;font-weight:700;letter-spacing:0.5px;color:var(--text);margin:48px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.content-wrap p{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:14px;}
+strong{color:var(--text);}
+
+.values-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:20px 0;}
+.value-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.value-icon{font-size:22px;margin-bottom:10px;}
+.value-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:0.5px;}
+.value-desc{font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.5;}
+
+.stat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:20px 0;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center;}
+.stat-num{font-size:28px;font-weight:700;color:var(--amber);font-family:var(--font-mono);}
+.stat-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-top:4px;}
+
+.tech-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+.tech-chip{padding:5px 12px;border:1px solid var(--border2);border-radius:4px;font-size:10px;font-weight:600;font-family:var(--font-mono);color:var(--text2);}
+
+.cta-box{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:28px;margin-top:40px;text-align:center;}
+.cta-box h3{font-size:16px;font-weight:700;color:var(--amber);margin-bottom:8px;letter-spacing:1px;}
+.cta-box p{font-size:12px;color:var(--text2);font-family:var(--font-mono);margin-bottom:18px;line-height:1.6;}
+.cta-btn{padding:10px 24px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.15s;}
+.cta-btn:hover{background:#ffbe4d;}
+
+footer{border-top:1px solid var(--border);padding:24px 32px;display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.footer-links{display:flex;gap:16px;}.footer-links a{color:var(--text3);text-decoration:none;}.footer-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="changelog.html">Changelog</a>
+    <a class="nav-link active" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App</a>
+</nav>
+
+<div class="hero">
+  <h1>Built for the <em>modder</em><br>not the enterprise</h1>
+  <p>ModForge is a focused, opinionated tool. It does one thing — help Minecraft modders plan better — and it does it without accounts, subscriptions, or complexity.</p>
+</div>
+
+<div class="content-wrap">
+
+<h2>Why ModForge exists</h2>
+<p>Modders plan in the wrong tools. They use Notion, Google Docs, Discord notes, Trello boards, and plain text files — none of which understand what a Mechanic, Entity, or Quest <em>means</em> in the context of Minecraft development.</p>
+<p>The result is plans that become outdated immediately, systems that don't map to actual mod architecture, and a constant context switch between "design mode" and "code mode" that kills momentum.</p>
+<p><strong>ModForge is a planning canvas built specifically for the structure of Minecraft mods.</strong> It knows about node types, system connections, pseudo code, MCreator procedures, lore, and progression. The tool speaks the same language as the mod.</p>
+
+<h2>Design principles</h2>
+<div class="values-grid">
+  <div class="value-card">
+    <div class="value-icon">🚫</div>
+    <div class="value-title">No Account Required</div>
+    <div class="value-desc">Open the app and start planning. No sign-up, no email, no password. Your work saves locally in your browser.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">💻</div>
+    <div class="value-title">Browser-Native</div>
+    <div class="value-desc">No installation, no Electron app, no desktop download. Just a URL. Works offline after first load.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🔒</div>
+    <div class="value-title">Your Data Stays Yours</div>
+    <div class="value-desc">Nothing is sent to a server. Projects live in your browser's local storage. Export JSON to back them up anywhere.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🎯</div>
+    <div class="value-title">Purpose-Built</div>
+    <div class="value-desc">ModForge isn't a general-purpose diagramming tool. Every feature is designed around the specific workflow of planning a Minecraft mod.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">⚡</div>
+    <div class="value-title">Fast by Default</div>
+    <div class="value-desc">No frameworks, no build step, no bloat. The entire app is a single HTML file. It loads fast and stays fast.</div>
+  </div>
+  <div class="value-card">
+    <div class="value-icon">🆓</div>
+    <div class="value-title">Free, Always</div>
+    <div class="value-desc">ModForge is free. There's no premium tier, no feature lock, no trial period. All features available to everyone.</div>
+  </div>
+</div>
+
+<h2>What's inside</h2>
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">12</div><div class="stat-label">Node Types</div></div>
+  <div class="stat-card"><div class="stat-num">8</div><div class="stat-label">Edge Types</div></div>
+  <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Code Tabs</div></div>
+  <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">Boards &amp; Projects</div></div>
+</div>
+
+<h2>Technology</h2>
+<p>ModForge is intentionally built without frameworks. It's plain HTML, CSS, and JavaScript — no React, no Vue, no build step.</p>
+<p>This makes it fast, portable, and easy to run from any static host. The entire editor is a single file that works offline once loaded.</p>
+<div class="tech-list">
+  <span class="tech-chip">HTML5</span>
+  <span class="tech-chip">CSS3</span>
+  <span class="tech-chip">Vanilla JS</span>
+  <span class="tech-chip">SVG Canvas</span>
+  <span class="tech-chip">localStorage</span>
+  <span class="tech-chip">Chakra Petch</span>
+  <span class="tech-chip">JetBrains Mono</span>
+</div>
+
+<h2>Who it's for</h2>
+<p>ModForge is built for <strong>Minecraft Java Edition modders</strong> — from beginners making their first MCreator project to experienced developers working in Forge or Fabric. If you're planning a mod, ModForge is for you.</p>
+<p>It's especially useful if you:</p>
+<p style="padding-left:16px;border-left:2px solid var(--amber)">Find yourself drowning in notes that don't connect to each other · Have started mods that lost direction halfway through · Work with MCreator and want to plan procedures visually · Build large mods with complex interconnected systems · Want to document your mod's design for a team or community</p>
+
+<div class="cta-box">
+  <h3>Start planning your mod</h3>
+  <p>ModForge is free, browser-based, and requires no account. Open a project and start mapping out your mod in minutes.</p>
+  <a class="cta-btn" href="index.html">Open ModForge →</a>
+</div>
+
+</div>
+
+<footer>
+  <span>ModForge — About</span>
+  <div class="footer-links">
+    <a href="index.html">Projects</a><a href="wiki.html">Wiki</a><a href="getting-started.html">Get Started</a><a href="changelog.html">Changelog</a>
+  </div>
+</footer>
+</body>
+</html>

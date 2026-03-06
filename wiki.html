@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModForge Wiki</title>
+<meta name="description" content="Complete reference documentation for ModForge. Learn about node types, connections, boards, the code editor, keyboard shortcuts, and every feature in detail.">
+<meta name="keywords" content="modforge wiki, modforge documentation, minecraft mod planner docs, node types, canvas editor reference">
+<link rel="canonical" href="https://modforge.playcode.io/wiki">
+<link rel="icon" type="image/png" href="https://i.postimg.cc/T2cgLKvt/Untitled-design-(1).png">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--bg2:#10131a;--bg3:#161b25;--bg4:#1e2535;--border:#2a3347;--border2:#374160;--amber:#f5a623;--amber2:#ffbe4d;--amber-dim:rgba(245,166,35,0.1);--text:#c8d4e8;--text2:#7a8ba8;--text3:#4a5a72;--green:#4ade80;--blue:#60a5fa;--red:#f87171;--purple:#c084fc;--teal:#2dd4bf;--orange:#fb923c;--font-ui:'Chakra Petch',monospace;--font-mono:'JetBrains Mono',monospace;--radius:4px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,12,16,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;height:52px;gap:24px;}
+.nav-logo{font-size:15px;font-weight:700;color:var(--amber);letter-spacing:3px;text-transform:uppercase;text-decoration:none;flex-shrink:0;}
+.nav-logo span{color:var(--text3);font-weight:300;}
+.nav-link{padding:5px 10px;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:var(--radius);transition:color 0.15s;}
+.nav-link:hover{color:var(--text);}
+.nav-link.active{color:var(--amber);}
+.nav-links{display:flex;gap:4px;flex:1;}
+.nav-cta{padding:7px 16px;background:var(--amber);color:#000;font-family:var(--font-ui);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;border:none;border-radius:var(--radius);text-decoration:none;white-space:nowrap;}
+
+.layout{display:grid;grid-template-columns:240px 1fr;flex:1;max-width:1100px;margin:0 auto;width:100%;padding:40px 24px;gap:48px;align-items:start;}
+aside{position:sticky;top:72px;max-height:calc(100vh - 90px);overflow-y:auto;}
+.aside-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding:0 8px;}
+.aside-section{margin-bottom:20px;}
+.aside-link{display:block;padding:6px 8px;font-size:11px;color:var(--text2);text-decoration:none;border-radius:var(--radius);transition:all 0.12s;border-left:2px solid transparent;}
+.aside-link:hover{color:var(--text);background:var(--bg3);}
+.aside-link.active{color:var(--amber);border-left-color:var(--amber);background:var(--amber-dim);}
+
+article{min-width:0;}
+.wiki-section{margin-bottom:64px;}
+.wiki-section h2{font-size:22px;font-weight:700;letter-spacing:1px;color:var(--text);margin-bottom:6px;padding-top:8px;border-bottom:1px solid var(--border);padding-bottom:14px;}
+.wiki-section h3{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text);margin:28px 0 10px;}
+.wiki-section p{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:12px;}
+.wiki-section ul{padding-left:20px;margin-bottom:12px;}
+.wiki-section li{font-size:12px;color:var(--text2);font-family:var(--font-mono);line-height:1.8;margin-bottom:3px;}
+.wiki-section li::marker{color:var(--amber);}
+kbd{display:inline-block;padding:2px 7px;background:var(--bg3);border:1px solid var(--border2);border-radius:3px;font-family:var(--font-mono);font-size:10px;color:var(--amber);white-space:nowrap;}
+code{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:1px 6px;font-family:var(--font-mono);font-size:11px;color:var(--teal);}
+
+.node-ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px;}
+.node-ref{padding:14px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);}
+.node-ref-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.node-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.node-ref-name{font-size:12px;font-weight:700;color:var(--text);}
+.node-ref-desc{font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.5;}
+
+.edge-ref-table{width:100%;border-collapse:collapse;margin-top:16px;}
+.edge-ref-table th{text-align:left;padding:8px 12px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);}
+.edge-ref-table td{padding:8px 12px;font-size:11px;font-family:var(--font-mono);color:var(--text2);border-bottom:1px solid rgba(42,51,71,0.5);}
+.edge-ref-table tr:hover td{background:var(--bg3);}
+.edge-color-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle;}
+
+.shortcut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:16px;}
+.shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:5px;gap:12px;}
+.shortcut-desc{font-size:11px;color:var(--text2);font-family:var(--font-mono);}
+
+.tip-box{background:var(--amber-dim);border:1px solid rgba(245,166,35,0.3);border-radius:6px;padding:14px 16px;margin:16px 0;display:flex;gap:10px;}
+.tip-box-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.tip-box-text{font-size:11px;color:var(--text2);font-family:var(--font-mono);line-height:1.6;}
+
+footer{border-top:1px solid var(--border);padding:24px 32px;display:flex;justify-content:space-between;font-size:10px;font-family:var(--font-mono);color:var(--text3);}
+.footer-links{display:flex;gap:16px;}
+.footer-links a{color:var(--text3);text-decoration:none;}
+.footer-links a:hover{color:var(--amber);}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="index.html">Mod<span>Forge</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Projects</a>
+    <a class="nav-link" href="getting-started.html">Get Started</a>
+    <a class="nav-link active" href="wiki.html">Wiki</a>
+    <a class="nav-link" href="guide-plan.html">Guides</a>
+    <a class="nav-link" href="changelog.html">Changelog</a>
+    <a class="nav-link" href="about.html">About</a>
+  </div>
+  <a class="nav-cta" href="index.html">Open App</a>
+</nav>
+
+<div class="layout">
+<aside>
+  <div class="aside-section">
+    <div class="aside-label">Getting Started</div>
+    <a class="aside-link" href="#overview">Overview</a>
+    <a class="aside-link" href="#projects">Projects</a>
+    <a class="aside-link" href="#boards">Boards</a>
+  </div>
+  <div class="aside-section">
+    <div class="aside-label">Canvas</div>
+    <a class="aside-link" href="#nodes">Node Types</a>
+    <a class="aside-link" href="#connections">Connections</a>
+    <a class="aside-link" href="#groups">Groups</a>
+    <a class="aside-link" href="#navigation">Navigation</a>
+  </div>
+  <div class="aside-section">
+    <div class="aside-label">Tools</div>
+    <a class="aside-link" href="#code-editor">Code Editor</a>
+    <a class="aside-link" href="#properties">Properties Panel</a>
+    <a class="aside-link" href="#lore">Lore Editor</a>
+    <a class="aside-link" href="#changelog">Version Log</a>
+  </div>
+  <div class="aside-section">
+    <div class="aside-label">Data</div>
+    <a class="aside-link" href="#save-load">Save &amp; Load</a>
+    <a class="aside-link" href="#export">Export</a>
+    <a class="aside-link" href="#shortcuts">Shortcuts</a>
+  </div>
+</aside>
+
+<article>
+
+<div class="wiki-section" id="overview">
+  <h2>Overview</h2>
+  <p>ModForge is a browser-based visual planning tool for Minecraft mod developers. It lets you design the structure of your mod — mechanics, items, entities, quests, lore — using an interactive node-and-connection canvas, before writing any code.</p>
+  <p>Everything saves automatically to your browser's local storage. No account, no cloud, no internet connection required after the page loads.</p>
+  <div class="tip-box">
+    <div class="tip-box-icon">💡</div>
+    <div class="tip-box-text">New to ModForge? The <a href="getting-started.html" style="color:var(--amber)">Getting Started guide</a> walks through building your first project step by step.</div>
+  </div>
+</div>
+
+<div class="wiki-section" id="projects">
+  <h2>Projects</h2>
+  <p>A <strong style="color:var(--text)">Project</strong> is the top-level container for a single mod. Each project has its own set of boards, nodes, lore, and code. Projects are shown on the Projects page (<code>index.html</code>) as clickable cards.</p>
+  <h3>Creating a Project</h3>
+  <p>Click <strong style="color:var(--text)">+ New Project</strong> on the Projects page. You'll be prompted for a name, description, accent colour, and icon. The project opens immediately in the editor.</p>
+  <h3>Project Options (⋯ menu)</h3>
+  <ul>
+    <li><strong style="color:var(--text)">Open</strong> — opens the editor for this project</li>
+    <li><strong style="color:var(--text)">Rename</strong> — quick inline rename</li>
+    <li><strong style="color:var(--text)">Edit Details</strong> — change name, description, colour, icon</li>
+    <li><strong style="color:var(--text)">Export JSON</strong> — download the full project as a <code>.json</code> file</li>
+    <li><strong style="color:var(--text)">Duplicate</strong> — create a full copy of the project</li>
+    <li><strong style="color:var(--text)">Delete</strong> — permanently remove the project and all its data</li>
+  </ul>
+</div>
+
+<div class="wiki-section" id="boards">
+  <h2>Boards</h2>
+  <p>Each project contains one or more <strong style="color:var(--text)">Boards</strong>. A board is a single canvas containing nodes, connections, and groups. You might use separate boards for <em>Items &amp; Crafting</em>, <em>Quests</em>, <em>Entities</em>, or <em>Lore</em>.</p>
+  <h3>Managing Boards</h3>
+  <ul>
+    <li>Click <strong style="color:var(--text)">+</strong> in the tab bar to create a new board</li>
+    <li>Double-click a tab to rename it</li>
+    <li>Click <strong style="color:var(--text)">×</strong> on a tab to delete it (requires at least 2 boards)</li>
+    <li>Board settings (name, stats, layout actions) live in the <strong style="color:var(--text)">Board tab</strong> of the right panel</li>
+  </ul>
+  <h3>Board Cross-Links</h3>
+  <p>Use a <strong style="color:var(--text)">Board Link</strong> node to create a navigable reference from one board to another. Clicking the link in the node jumps to the target board.</p>
+</div>
+
+<div class="wiki-section" id="nodes">
+  <h2>Node Types</h2>
+  <p>Nodes are the core building blocks. Each represents one thing in your mod. There are 12 node types:</p>
+  <div class="node-ref-grid">
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#60a5fa"></div><div class="node-ref-name">Note</div></div><div class="node-ref-desc">General-purpose notes and reminders.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#f59e0b"></div><div class="node-ref-name">Mechanic</div></div><div class="node-ref-desc">A gameplay system or feature.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#c084fc"></div><div class="node-ref-name">Lore</div></div><div class="node-ref-desc">Story, worldbuilding, and narrative.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#4ade80"></div><div class="node-ref-name">Item</div></div><div class="node-ref-desc">Custom items, blocks, or tools.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#fb923c"></div><div class="node-ref-name">Quest</div></div><div class="node-ref-desc">Quests, objectives, and progressions.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#2dd4bf"></div><div class="node-ref-name">Entity</div></div><div class="node-ref-desc">Custom mobs, NPCs, or bosses.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#e879f9"></div><div class="node-ref-name">Dimension</div></div><div class="node-ref-desc">Custom dimensions or biomes.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#f43f5e"></div><div class="node-ref-name">Ritual</div></div><div class="node-ref-desc">Crafting rituals or special interactions.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#16a085"></div><div class="node-ref-name">Class</div></div><div class="node-ref-desc">Player classes, abilities, or archetypes.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#94a3b8"></div><div class="node-ref-name">Code</div></div><div class="node-ref-desc">Represents a specific code file or procedure.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#facc15"></div><div class="node-ref-name">TODO</div></div><div class="node-ref-desc">Tasks and things still to implement.</div></div>
+    <div class="node-ref"><div class="node-ref-head"><div class="node-dot" style="background:#60a5fa"></div><div class="node-ref-name">Board Link</div></div><div class="node-ref-desc">A navigable link to another board.</div></div>
+  </div>
+  <h3>Node Properties</h3>
+  <ul>
+    <li><strong style="color:var(--text)">Title</strong> — the node's name, editable inline</li>
+    <li><strong style="color:var(--text)">Content</strong> — description or notes textarea</li>
+    <li><strong style="color:var(--text)">Status</strong> — None, WIP, Done, or Blocked</li>
+    <li><strong style="color:var(--text)">Tags</strong> — filterable labels</li>
+    <li><strong style="color:var(--text)">Color</strong> — 12 accent colour options</li>
+    <li><strong style="color:var(--text)">Per-node code</strong> — pseudo code, MCreator notes, block builder</li>
+  </ul>
+</div>
+
+<div class="wiki-section" id="connections">
+  <h2>Connections</h2>
+  <p>Connections (edges) link two nodes together. Drag from the port dot at the bottom of any node to another node to create a connection.</p>
+  <h3>Connection Types</h3>
+  <table class="edge-ref-table">
+    <tr><th>Type</th><th>Color</th><th>Meaning</th></tr>
+    <tr><td>Triggers</td><td><span class="edge-color-dot" style="background:#f59e0b"></span>Amber</td><td>One mechanic activates another</td></tr>
+    <tr><td>Requires</td><td><span class="edge-color-dot" style="background:#f87171"></span>Red</td><td>Depends on something existing first</td></tr>
+    <tr><td>Drops</td><td><span class="edge-color-dot" style="background:#4ade80"></span>Green</td><td>Entity or mechanic drops an item</td></tr>
+    <tr><td>Unlocks</td><td><span class="edge-color-dot" style="background:#c084fc"></span>Purple</td><td>Completing this unlocks something</td></tr>
+    <tr><td>Blocks</td><td><span class="edge-color-dot" style="background:#f43f5e"></span>Red</td><td>Prevents something from happening</td></tr>
+    <tr><td>Spawns</td><td><span class="edge-color-dot" style="background:#2dd4bf"></span>Teal</td><td>Causes an entity or item to appear</td></tr>
+    <tr><td>Leads To</td><td><span class="edge-color-dot" style="background:#60a5fa"></span>Blue</td><td>Narrative or progression flow</td></tr>
+    <tr><td>Uses</td><td><span class="edge-color-dot" style="background:#94a3b8"></span>Grey</td><td>One system consumes another</td></tr>
+  </table>
+  <h3>Flow Direction</h3>
+  <p>Each connection can have an animated flow direction: <strong style="color:var(--text)">None</strong>, <strong style="color:var(--text)">Forward</strong>, <strong style="color:var(--text)">Reverse</strong>, or <strong style="color:var(--text)">Both</strong>. Animated dots travel along the line to show the direction of the relationship at a glance.</p>
+</div>
+
+<div class="wiki-section" id="groups">
+  <h2>Groups</h2>
+  <p>Groups are coloured regions you can place behind nodes to visually organise them. Click <strong style="color:var(--text)">▣ Add Group</strong> in the left panel. Drag to reposition, resize from the bottom-right corner.</p>
+</div>
+
+<div class="wiki-section" id="navigation">
+  <h2>Canvas Navigation</h2>
+  <ul>
+    <li><strong style="color:var(--text)">Pan</strong> — scroll or middle-click drag</li>
+    <li><strong style="color:var(--text)">Zoom</strong> — <kbd>Ctrl</kbd> + scroll, or the zoom buttons bottom-right</li>
+    <li><strong style="color:var(--text)">Fit all nodes</strong> — <kbd>F</kbd> or ⊞ in Board tab</li>
+    <li><strong style="color:var(--text)">New node</strong> — double-click empty canvas, or use the Add Node panel</li>
+    <li><strong style="color:var(--text)">Select node</strong> — click it; appears in the Properties panel</li>
+    <li><strong style="color:var(--text)">Select connection</strong> — click the line</li>
+  </ul>
+</div>
+
+<div class="wiki-section" id="code-editor">
+  <h2>Code Editor</h2>
+  <p>Open the code drawer with <kbd>Ctrl</kbd>+<kbd>E</kbd> or the <strong style="color:var(--text)">⌨ Editor</strong> button. The editor has three tabs:</p>
+  <ul>
+    <li><strong style="color:var(--text)">Pseudo Code</strong> — syntax-highlighted pseudocode editor with line numbers, bracket auto-close, and tab indentation</li>
+    <li><strong style="color:var(--text)">Block Builder</strong> — drag-and-drop blocks for building logic visually</li>
+    <li><strong style="color:var(--text)">MCreator Notes</strong> — freeform notes for MCreator procedures and element types</li>
+  </ul>
+  <p>When a node is selected the editor shows and saves that node's code. When no node is selected it shows board-level code.</p>
+</div>
+
+<div class="wiki-section" id="save-load">
+  <h2>Save &amp; Load</h2>
+  <p>ModForge auto-saves every 30 seconds and on every significant change. Data is stored in <code>localStorage</code> under a per-project key. You can also press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save manually.</p>
+  <div class="tip-box">
+    <div class="tip-box-icon">⚠</div>
+    <div class="tip-box-text">Clearing your browser data will delete your projects. Use <strong>Export JSON</strong> regularly to back up important work.</div>
+  </div>
+</div>
+
+<div class="wiki-section" id="export">
+  <h2>Export</h2>
+  <ul>
+    <li><strong style="color:var(--text)">Export JSON</strong> — full project backup including all boards, nodes, code, lore, and changelog. Can be re-imported.</li>
+    <li><strong style="color:var(--text)">Export Markdown</strong> — human-readable <code>.md</code> file suitable for GitHub wikis or Notion. Includes nodes grouped by type, connections, and lore.</li>
+    <li><strong style="color:var(--text)">Import JSON</strong> — <em>merges</em> an exported file into your current project. Existing boards are preserved; imported boards are added alongside them.</li>
+  </ul>
+</div>
+
+<div class="wiki-section" id="shortcuts">
+  <h2>Keyboard Shortcuts</h2>
+  <div class="shortcut-grid">
+    <div class="shortcut-row"><span class="shortcut-desc">Save</span><kbd>Ctrl</kbd>+<kbd>S</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Toggle code editor</span><kbd>Ctrl</kbd>+<kbd>E</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Copy node</span><kbd>Ctrl</kbd>+<kbd>C</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Paste node</span><kbd>Ctrl</kbd>+<kbd>V</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Duplicate node</span><kbd>D</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Delete selected</span><kbd>Delete</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Deselect / close</span><kbd>Esc</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Fit all nodes</span><kbd>F</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Zoom in</span><kbd>+</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">Zoom out</span><kbd>−</kbd></div>
+    <div class="shortcut-row"><span class="shortcut-desc">New node (canvas)</span>Double-click</div>
+    <div class="shortcut-row"><span class="shortcut-desc">Context menu</span>Right-click</div>
+  </div>
+</div>
+
+</article>
+</div>
+
+<footer>
+  <span>ModForge Wiki</span>
+  <div class="footer-links">
+    <a href="index.html">Projects</a><a href="getting-started.html">Get Started</a><a href="guide-plan.html">Guides</a><a href="about.html">About</a>
+  </div>
+</footer>
+<script>
+// Highlight active aside link on scroll
+const sections = document.querySelectorAll('.wiki-section');
+const links = document.querySelectorAll('.aside-link');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));
+    }
+  });
+},{threshold:0.3,rootMargin:'-60px 0px -50% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

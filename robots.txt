@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://modforge.playcode.io/sitemap.xml
